@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "appName": "Civic Nexus",
+  "tagline": "Civic complaints for Davanagere, Karnataka",
+  "scopeNote": "Davanagere City Corporation · 45 wards",
+  "languageLabel": "Language",
+  "languageToggle": "ಕನ್ನಡ",
+  "languageToggleTooltip": "Switch to Kannada",
+  "english": "English",
+  "kannada": "Kannada"
+}

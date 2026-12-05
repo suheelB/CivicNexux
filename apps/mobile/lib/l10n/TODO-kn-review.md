@@ -1,0 +1,19 @@
+# Kannada strings awaiting native review
+
+Every string below is real Kannada Unicode but has not yet been reviewed by a
+native Kannada speaker. `TODO(kn-review)` in code and translations refers to this
+list. Remove entries once reviewed and approved.
+
+| Key | Current Kannada | Where | Notes |
+| --- | --- | --- | --- |
+| `appName` | ಸಿವಿಕ್ ನೆಕ್ಸಸ್ | `apps/mobile/lib/l10n/app_kn.arb`, `apps/admin/src/i18n/messages.ts` | Product name transliteration; confirm with the branding decision |
+| `tagline` | ದಾವಣಗೆರೆ, ಕರ್ನಾಟಕಕ್ಕಾಗಿ ನಾಗರಿಕ ದೂರುಗಳು | `apps/mobile/lib/l10n/app_kn.arb` | Wording review |
+| `scopeNote` | ದಾವಣಗೆರೆ ಮಹಾನಗರ ಪಾಲಿಕೆ · 45 ವಾರ್ಡ್‌ಗಳು | `apps/mobile/lib/l10n/app_kn.arb`, `apps/admin/src/i18n/messages.ts` | Confirm official corporation name and ward abbreviation |
+| `signInPending` | ಪ್ರವೇಶ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ಅಧಿಕಾರಿ API ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಬರುತ್ತದೆ. | `apps/admin/src/i18n/messages.ts` | Temporary placeholder copy |
+
+Reviewer checklist:
+
+- Correct Kannada script, no transliterated English where a Kannada word exists.
+- Formal register suitable for a municipal service.
+- Consistent terminology for "ward", "complaint", "authority", "severity".
+- Strings that embed numbers/dates use `intl` placeholders, never string concatenation.

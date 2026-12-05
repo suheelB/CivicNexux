@@ -1,0 +1,100 @@
+"""Application settings.
+
+All configuration arrives through environment variables (see ``.env.example`` at
+the repository root). Nothing secret is committed; the defaults here are safe
+local-development placeholders only and must be overridden outside local dev.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+API_SERVICE_NAME = "civic-nexus-api"
+
+
+class Settings(BaseSettings):
+    """Runtime configuration for the HTTP API."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    environment: str = "development"
+    log_level: str = "INFO"
+    app_version: str = "0.1.0"
+    service_name: str = API_SERVICE_NAME
+
+    # Comma-separated list of browser origins allowed to call the API.
+    api_cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    database_url: str = "postgresql+psycopg://civic:civic_local_dev@localhost:5432/civic_nexus"
+    redis_url: str = "redis://localhost:6379/0"
+    celery_broker_url: str = "redis://localhost:6379/1"
+    celery_result_backend: str = "redis://localhost:6379/2"
+
+    s3_endpoint_url: str = "http://localhost:9000"
+    s3_bucket_media: str = "civic-nexus-media"
+    s3_access_key: str = "civic_minio"
+    s3_secret_key: str = "civic_minio_local_dev"
+    s3_region: str = "us-east-1"
+    s3_use_ssl: bool = False
+    # Host the *client* can reach, used only to rewrite signed URLs. Inside the
+    # compose network the store is ``minio:9000``; a phone or browser needs
+    # ``http://localhost:9000``. Empty means "sign for the API's own endpoint".
+    s3_public_endpoint_url: str = ""
+
+    # Pepper used to hash phone numbers. Never log or return this value.
+    phone_hash_pepper: str = "civic_local_dev_change_me"
+
+    # Key used to encrypt the phone number copy kept for notifications. Any
+    # string works: it is stretched into a Fernet key. Production must set it.
+    phone_encryption_key: str = "civic_local_dev_change_me_phone_key"
+
+    # --- Auth -------------------------------------------------------------
+    jwt_secret: str = "civic_local_dev_change_me_jwt"
+    jwt_algorithm: str = "HS256"
+    jwt_issuer: str = "civic-nexus-api"
+    access_token_ttl_seconds: int = 900
+    refresh_token_ttl_seconds: int = 2_592_000  # 30 days
+
+    # OTP: 6 digits, 5 minutes, 5 requests per phone per hour, 5 attempts each.
+    otp_ttl_seconds: int = 300
+    otp_length: int = 6
+    otp_max_requests_per_hour: int = 5
+    otp_max_attempts: int = 5
+    otp_provider: str = "console"  # console | mock
+
+    # Version of the consent text citizens accept. Bump when the text changes.
+    consent_version: str = "2026-12-dpdp-v1"
+    password_min_length: int = 10
+
+    ai_service_url: str = "http://localhost:8100"
+
+    # --- Complaints -------------------------------------------------------
+    # Uploads: 1-3 photos per complaint, 8 MB each before processing, stored at
+    # most 1600 px on the long edge as a quality-82 JPEG.
+    max_photos_per_complaint: int = 3
+    max_photo_bytes: int = 8 * 1024 * 1024
+    max_photo_edge: int = 1600
+    photo_jpeg_quality: int = 82
+    max_voice_note_bytes: int = 5 * 1024 * 1024
+    # A report of the same category within this radius and window is merged into
+    # the original as a duplicate instead of opening a second ticket.
+    duplicate_radius_m: int = 30
+    duplicate_window_days: int = 14
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """Return the allowed CORS origins as a clean list."""
+        return [origin.strip() for origin in self.api_cors_origins.split(",") if origin.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return the process-wide settings instance (cached after first call)."""
+    return Settings()

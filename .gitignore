@@ -1,0 +1,55 @@
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node / admin
+node_modules/
+apps/admin/dist/
+*.tsbuildinfo
+
+# Flutter / Dart
+apps/mobile/.dart_tool/
+apps/mobile/build/
+apps/mobile/.flutter-plugins
+apps/mobile/.flutter-plugins-dependencies
+apps/mobile/android/.gradle/
+apps/mobile/ios/Pods/
+apps/mobile/ios/.symlinks/
+apps/mobile/coverage/
+
+# Generated localisation output (produced by `flutter gen-l10n`)
+apps/mobile/lib/l10n/app_localizations*.dart
+apps/mobile/lib/l10n/app_localizations_*.dart
+
+# Local toolchains (Flutter SDK unpacked by scripts/dev.sh, etc.)
+.tools/
+tools/
+
+# Containers / volumes
+# infra/data holds both a mounted volume target and the committed 3-ward
+# placeholder that the tests and the ward loader read.
+infra/data/*
+!infra/data/README.md
+!infra/data/davanagere_wards.geojson
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

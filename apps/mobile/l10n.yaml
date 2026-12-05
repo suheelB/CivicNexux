@@ -1,0 +1,10 @@
+# Localisation generation for the Flutter app.
+# Modern Flutter (3.32+) writes the generated classes into lib/l10n; the
+# synthetic `flutter_gen` package no longer exists, so app code imports
+# `package:civic_nexus/l10n/app_localizations.dart`.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+output-dir: lib/l10n
+nullable-getter: false

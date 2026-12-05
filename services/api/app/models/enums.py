@@ -1,0 +1,93 @@
+"""Controlled vocabularies stored in the database.
+
+The **values** are what the database holds; changing a value needs a migration
+that rewrites existing rows as well as the ``CHECK`` constraint.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class ComplaintCategory(StrEnum):
+    """Complaint categories the AI service may assign."""
+
+    POTHOLE = "pothole"
+    ROAD_DAMAGE = "road_damage"
+    GARBAGE = "garbage"
+    DRAINAGE = "drainage"
+    WATER_LOGGING = "water_logging"
+    OTHER = "other"
+
+
+class Severity(StrEnum):
+    """Severity buckets that accompany the 0-100 AI score."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class ComplaintStatus(StrEnum):
+    """Lifecycle of a complaint, oldest first.
+
+    ``duplicate`` and ``rejected`` are terminal outcomes that are not resolutions.
+    """
+
+    SUBMITTED = "submitted"
+    AI_VERIFIED = "ai_verified"
+    DISPATCHED = "dispatched"
+    ACKNOWLEDGED = "acknowledged"
+    IN_PROGRESS = "in_progress"
+    RESOLVED = "resolved"
+    CLOSED = "closed"
+    DUPLICATE = "duplicate"
+    REJECTED = "rejected"
+
+
+class UserRole(StrEnum):
+    """Who is acting.
+
+    Citizens report problems; every other role is corporation staff. Staff roles
+    map onto a department and are what the RBAC guard checks.
+    """
+
+    CITIZEN = "citizen"
+    WARD_ENGINEER = "ward_engineer"
+    SANITATION_OFFICER = "sanitation_officer"
+    DRAINAGE_OFFICER = "drainage_officer"
+    COMMISSIONER = "commissioner"
+    SUPER_ADMIN = "super_admin"
+
+    @classmethod
+    def staff(cls) -> frozenset[UserRole]:
+        """Return the roles that are corporation staff (everything but citizen)."""
+        return frozenset(role for role in cls if role is not cls.CITIZEN)
+
+
+class EventType(StrEnum):
+    """What kind of change an audit row records."""
+
+    CREATED = "created"
+    STATUS_CHANGED = "status_changed"
+    SEVERITY_OVERRIDDEN = "severity_overridden"
+    DISPATCHED = "dispatched"
+    DUPLICATE_LINKED = "duplicate_linked"
+    PHOTO_ADDED = "photo_added"
+    DATA_DELETION_REQUESTED = "data_deletion_requested"
+
+
+class DispatchChannel(StrEnum):
+    """How a complaint was sent to a department."""
+
+    EMAIL = "email"
+    WHATSAPP = "whatsapp"
+
+
+class DispatchStatus(StrEnum):
+    """Outcome of one dispatch attempt."""
+
+    PENDING = "pending"
+    SENT = "sent"
+    FAILED = "failed"

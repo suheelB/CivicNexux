@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher label, the Android-side twin of appName in lib/l10n/app_kn.arb. -->
+    <!-- TODO(kn-review): awaiting native review, same as the ARB string. -->
+    <string name="app_name">ಸಿವಿಕ್ ನೆಕ್ಸಸ್</string>
+</resources>

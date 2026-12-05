@@ -1,0 +1,31 @@
+name: civic_nexus
+description: Civic Nexus - civic complaints for Davanagere, Karnataka.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  # Material widgets live in material_ui; the app must not import
+  # package:flutter/material.dart. Version and import rules: README,
+  # "Flutter toolchain" (the single place they are stated).
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
+  flutter_riverpod: ^2.6.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  # Required so `flutter pub get` / `flutter gen-l10n` generate the
+  # AppLocalizations classes from lib/l10n/*.arb.
+  generate: true

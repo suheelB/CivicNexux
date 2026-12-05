@@ -1,0 +1,48 @@
+"""SQLAlchemy models.
+
+Importing this package registers every table on ``Base.metadata``, which is what
+Alembic compares against. Add new models here so migrations can see them.
+"""
+
+from __future__ import annotations
+
+from app.models.auth import Consent, OtpChallenge, RefreshToken
+from app.models.complaint import Complaint
+from app.models.department import Department
+from app.models.dispatch import DispatchLog
+from app.models.enums import (
+    ComplaintCategory,
+    ComplaintStatus,
+    DispatchChannel,
+    DispatchStatus,
+    EventType,
+    Severity,
+    UserRole,
+)
+from app.models.event import Event
+from app.models.officer import Officer
+from app.models.sla import SeverityOverride, SlaRule
+from app.models.user import User
+from app.models.ward import Ward
+
+__all__ = [
+    "Complaint",
+    "Consent",
+    "ComplaintCategory",
+    "ComplaintStatus",
+    "Department",
+    "DispatchChannel",
+    "DispatchLog",
+    "DispatchStatus",
+    "Event",
+    "EventType",
+    "Officer",
+    "OtpChallenge",
+    "RefreshToken",
+    "Severity",
+    "SeverityOverride",
+    "SlaRule",
+    "User",
+    "UserRole",
+    "Ward",
+]

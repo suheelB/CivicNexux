@@ -1,0 +1,194 @@
+# Civic Nexus - local development stack.
+# Every published port is bound to 127.0.0.1 so the stack is not exposed on the LAN.
+# Values come from .env when present, otherwise the defaults below are used.
+name: civic-nexus
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: civic-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-civic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-civic_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-civic_nexus}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-civic} -d ${POSTGRES_DB:-civic_nexus}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: civic-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  minio:
+    # MinIO stopped publishing publicly pullable images in 2025 (the upstream
+    # Docker Hub repository now denies anonymous pulls). The archived Bitnami
+    # image carries the same MinIO server binary and is fine for local dev only.
+    # Swap in the official image once access is available: the S3 contract and
+    # all environment variables below are unchanged.
+    # Override with MINIO_IMAGE in .env (e.g. an official, licensed MinIO image).
+    image: ${MINIO_IMAGE:-bitnamilegacy/minio:latest}
+    container_name: civic-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-civic_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-civic_minio_local_dev}
+      MINIO_BROWSER: "on"
+      # Created on first start so the API never races an empty bucket.
+      MINIO_DEFAULT_BUCKETS: ${S3_BUCKET_MEDIA:-civic-nexus-media}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - miniodata:/bitnami/minio/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./services/api
+    container_name: civic-api
+    command:
+      ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://civic:civic_local_dev@postgres:5432/civic_nexus}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/1}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/2}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
+      S3_BUCKET_MEDIA: ${S3_BUCKET_MEDIA:-civic-nexus-media}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-civic_minio}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-civic_minio_local_dev}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_USE_SSL: ${S3_USE_SSL:-false}
+      # Signed URLs handed to the phone/browser must use the published host.
+      S3_PUBLIC_ENDPOINT_URL: ${S3_PUBLIC_ENDPOINT_URL:-http://localhost:9000}
+      API_CORS_ORIGINS: ${API_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      PHONE_HASH_PEPPER: ${PHONE_HASH_PEPPER:-civic_local_dev_change_me}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai-service:8100}
+    volumes:
+      - ./services/api:/app
+      # Ward boundary GeoJSON, read-only, for scripts/load_wards.py
+      - ./infra/data:/data:ro
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  # Celery worker. Same image as the API (built once, tagged civic-nexus-api) but
+  # a different command: it consumes the `analysis` queue and never serves HTTP.
+  worker:
+    build:
+      context: ./services/api
+    image: civic-nexus-api
+    container_name: civic-worker
+    command:
+      ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=info", "--queues=analysis", "--concurrency=2"]
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://civic:civic_local_dev@postgres:5432/civic_nexus}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/1}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/2}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
+      S3_BUCKET_MEDIA: ${S3_BUCKET_MEDIA:-civic-nexus-media}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-civic_minio}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-civic_minio_local_dev}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_USE_SSL: ${S3_USE_SSL:-false}
+      PHONE_HASH_PEPPER: ${PHONE_HASH_PEPPER:-civic_local_dev_change_me}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai-service:8100}
+    volumes:
+      - ./services/api:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ai-service:
+    build:
+      context: ./services/ai
+    container_name: civic-ai
+    command:
+      ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8100", "--reload"]
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ONNX_MODEL_PATH: ${ONNX_MODEL_PATH:-/models/vision.onnx}
+      AI_MODEL_VERSION: ${AI_MODEL_VERSION:-unversioned}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+    volumes:
+      - ./services/ai:/app
+    ports:
+      - "127.0.0.1:${AI_PORT:-8100}:8100"
+    healthcheck:
+      test:
+        ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ./apps/admin
+    container_name: civic-admin
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    volumes:
+      - ./apps/admin:/app
+      - admin_node_modules:/app/node_modules
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-5173}:5173"
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:
+  admin_node_modules:

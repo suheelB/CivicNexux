@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher label, the Android-side twin of appName in lib/l10n/app_en.arb. -->
+    <string name="app_name">Civic Nexus</string>
+</resources>
