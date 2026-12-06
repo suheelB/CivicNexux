@@ -38,6 +38,46 @@ Then make sure each feature has the properties the loader expects:
 
 `code` is optional (derived as `W07`), the other three are required.
 
+## Points of interest (severity)
+
+`davanagere_pois.geojson` holds schools, hospitals and markets. The AI pass uses
+the distance from a complaint to the nearest one of each (`pois` table, 300 m
+search radius) to raise severity near places where people cannot easily move away.
+
+The committed file is **five sample points** inside the three sample wards, with
+`"sample": true` on every feature. It exists so the loader, the proximity query and
+the tests have something real to work on; it is not the corporation's facility
+list.
+
+To replace it, get the list from the DCC education, health and market departments
+(or their GIS cell) and convert it to a GeoJSON `FeatureCollection` of `Point`s in
+EPSG:4326:
+
+```json
+{
+  "type": "Feature",
+  "properties": {
+    "kind": "school",
+    "name_en": "Govt. Primary School, Gandhi Nagar",
+    "name_kn": "ಸರ್ಕಾರಿ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಗಾಂಧಿ ನಗರ"
+  },
+  "geometry": { "type": "Point", "coordinates": [75.9185, 14.461] }
+}
+```
+
+`kind` is one of `school`, `hospital`, `market`; all three properties are required
+and both names must be non-blank. The loader upserts on `(kind, name_en)`, so a
+corrected file moves a facility instead of duplicating it, and it refuses the whole
+file if one feature is malformed.
+
+```bash
+make pois                                     # bash scripts/dev.sh pois
+```
+
+The severity model is only as good as this list: a school missing from it is a
+school that earns no proximity points. Kannada names from a transliterated source
+must be confirmed with the corporation and marked `TODO(kn-review)` until they are.
+
 ## Loading
 
 From the repository root, with the stack running:

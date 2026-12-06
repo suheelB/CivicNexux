@@ -20,6 +20,18 @@ class ComplaintCategory(StrEnum):
     OTHER = "other"
 
 
+class PoiKind(StrEnum):
+    """Sensitive places a complaint can be close to.
+
+    Severity rises near a hospital (patients cannot be moved), a school (children
+    cannot be moved) or a market (a crowd every week).
+    """
+
+    SCHOOL = "school"
+    HOSPITAL = "hospital"
+    MARKET = "market"
+
+
 class Severity(StrEnum):
     """Severity buckets that accompany the 0-100 AI score."""
 
@@ -76,6 +88,10 @@ class EventType(StrEnum):
     DUPLICATE_LINKED = "duplicate_linked"
     PHOTO_ADDED = "photo_added"
     DATA_DELETION_REQUESTED = "data_deletion_requested"
+    # The AI service answered and its verdict was stored.
+    AI_ANALYZED = "ai_analyzed"
+    # The AI service timed out or was down; medium severity and manual review.
+    AI_FALLBACK = "ai_fallback"
 
 
 class DispatchChannel(StrEnum):

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -20,6 +22,7 @@ EXPECTED_TABLES = {
     "otp_challenges",
     "refresh_tokens",
     "consents",
+    "pois",
 }
 
 
@@ -214,6 +217,68 @@ def test_unknown_category_is_rejected(db_session: Session) -> None:
             {"user_id": user_id},
         )
         db_session.flush()
+
+
+def test_pois_store_geography_with_a_gist_index(db_session: Session) -> None:
+    assert "USING gist" in _index_definitions(db_session, "pois")["ix_pois_location"]
+    udt: str = db_session.execute(
+        text(
+            "SELECT udt_name FROM information_schema.columns "
+            "WHERE table_name = 'pois' AND column_name = 'location'"
+        )
+    ).scalar_one()
+    assert udt == "geography"
+
+    db_session.execute(
+        text(
+            "INSERT INTO pois (kind, name_en, name_kn, location) VALUES "
+            "('school', 'Test School', 'ಪರೀಕ್ಷಾ ಶಾಲೆ', "
+            "ST_SetSRID(ST_MakePoint(75.92, 14.46), 4326)::geography)"
+        )
+    )
+    assert db_session.execute(text("SELECT count(*) FROM pois")).scalar() == 1
+
+
+def test_unknown_poi_kind_is_rejected(db_session: Session) -> None:
+    with pytest.raises(IntegrityError):
+        db_session.execute(
+            text(
+                "INSERT INTO pois (kind, name_en, name_kn, location) VALUES "
+                "('temple', 'X', 'ವೈ', "
+                "ST_SetSRID(ST_MakePoint(75.92, 14.46), 4326)::geography)"
+            )
+        )
+        db_session.flush()
+
+
+def test_ai_analysis_defaults_to_an_empty_object(db_session: Session) -> None:
+    db_session.execute(
+        text("INSERT INTO users (phone_hash, role) VALUES (repeat('e', 64), 'citizen')")
+    )
+    user_id: int = db_session.execute(text("SELECT id FROM users")).scalar_one()
+    db_session.execute(
+        text(
+            "INSERT INTO complaints (user_id, location, category) VALUES "
+            "(:user_id, ST_SetSRID(ST_MakePoint(75.92, 14.46), 4326)::geography, 'garbage')"
+        ),
+        {"user_id": user_id},
+    )
+
+    value: dict[str, Any] = db_session.execute(
+        text("SELECT ai_analysis FROM complaints WHERE user_id = :user_id"),
+        {"user_id": user_id},
+    ).scalar_one()
+    assert value == {}
+
+
+def test_event_types_include_the_ai_outcomes(db_session: Session) -> None:
+    definition: str = db_session.execute(
+        text("SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = :name"),
+        {"name": "ck_events_event_type"},
+    ).scalar_one()
+
+    for value in ("created", "ai_analyzed", "ai_fallback"):
+        assert value in definition
 
 
 def test_photo_urls_default_to_an_empty_array(db_session: Session) -> None:

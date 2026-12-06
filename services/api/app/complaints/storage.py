@@ -32,6 +32,10 @@ class MediaStorage(Protocol):
         """Store ``data`` under ``key``, overwriting any previous object."""
         ...
 
+    def get(self, key: str) -> bytes | None:
+        """Return an object's bytes, or ``None`` when it is missing or unreadable."""
+        ...
+
     def presigned_url(self, key: str, expires_in: int = SIGNED_URL_TTL_SECONDS) -> str | None:
         """Return a time-limited read URL for ``key``, or ``None`` if unsupported."""
         ...
@@ -186,6 +190,28 @@ class S3MediaStorage:
         except (BotoCoreError, ClientError) as exc:
             logger.warning("object upload failed: %s", type(exc).__name__)
             raise StorageUnavailable() from exc
+
+    def get(self, key: str) -> bytes | None:
+        """Download one object for the AI analysis job.
+
+        A missing object is a normal outcome (a complaint edited by hand, a
+        retention policy), so it returns ``None`` and lets the caller fall back to
+        manual review instead of raising.
+
+        Args:
+            key: Object key.
+
+        Returns:
+            bytes | None: The stored bytes, or ``None`` when they cannot be read.
+        """
+        from botocore.exceptions import BotoCoreError, ClientError
+
+        try:
+            response = self._s3().get_object(Bucket=self._settings.s3_bucket_media, Key=key)
+            return bytes(response["Body"].read())
+        except (BotoCoreError, ClientError, KeyError) as exc:
+            logger.warning("could not read object %s: %s", key, type(exc).__name__)
+            return None
 
     def presigned_url(self, key: str, expires_in: int = SIGNED_URL_TTL_SECONDS) -> str | None:
         """Return a signed GET URL for ``key``.

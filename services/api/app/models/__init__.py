@@ -16,11 +16,13 @@ from app.models.enums import (
     DispatchChannel,
     DispatchStatus,
     EventType,
+    PoiKind,
     Severity,
     UserRole,
 )
 from app.models.event import Event
 from app.models.officer import Officer
+from app.models.poi import Poi
 from app.models.sla import SeverityOverride, SlaRule
 from app.models.user import User
 from app.models.ward import Ward
@@ -38,6 +40,8 @@ __all__ = [
     "EventType",
     "Officer",
     "OtpChallenge",
+    "Poi",
+    "PoiKind",
     "RefreshToken",
     "Severity",
     "SeverityOverride",

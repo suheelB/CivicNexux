@@ -149,6 +149,7 @@ Civic Nexus dev helper - the same commands as the Makefile.
   test | lint         every suite / every linter
   migrate             alembic upgrade head in a one-off api container
   wards               load ward boundaries from infra/data/davanagere_wards.geojson
+  pois                load schools/hospitals/markets from infra/data/davanagere_pois.geojson
   staff "--args"      create a staff account (scripts/create_staff.py)
   migration "text"    autogenerate a migration
   gen-l10n            regenerate Flutter localisations
@@ -345,6 +346,11 @@ cmd_wards() {
   "${COMPOSE[@]}" run --rm api python scripts/load_wards.py "$@"
 }
 
+cmd_pois() {
+  require_compose
+  "${COMPOSE[@]}" run --rm api python scripts/load_pois.py "$@"
+}
+
 cmd_staff() {
   require_compose
   "${COMPOSE[@]}" run --rm -i api python scripts/create_staff.py "$@"
@@ -467,6 +473,7 @@ case "${1:-help}" in
   lint-mobile) cmd_lint_mobile ;;
   migrate) cmd_migrate ;;
   wards) cmd_wards "${@:2}" ;;
+  pois) cmd_pois "${@:2}" ;;
   staff) cmd_staff "${@:2}" ;;
   migration) cmd_migration "${2:-}" ;;
   gen-l10n) cmd_gen_l10n ;;

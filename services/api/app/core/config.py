@@ -74,6 +74,25 @@ class Settings(BaseSettings):
     password_min_length: int = 10
 
     ai_service_url: str = "http://localhost:8100"
+    # --- AI analysis (chunk 5) --------------------------------------------
+    # How long one /analyze call may take before the task backs off and retries.
+    ai_analysis_timeout_seconds: float = 20.0
+    # Photos sent to the AI service per complaint. The AI accepts at most four.
+    ai_max_images: int = 3
+    # Shared secret sent as X-Internal-Token. Empty means "no check" (development).
+    # A deployment must set the same value on the AI service and on this worker.
+    ai_internal_token: str = ""
+
+    # --- Complaint letter (chunk 4) ---------------------------------------
+    # An optional LLM may only rephrase the deterministic letter. It is off by
+    # default: with the flag false, or the endpoint or key empty, no request leaves
+    # the API and the templates are sent as written. The validator in
+    # ``app.complaint_text.validator`` rejects any rewrite that drops a fact.
+    llm_polish_enabled: bool = False
+    llm_base_url: str = ""
+    llm_api_key: str = ""
+    llm_model: str = "gpt-4o-mini"
+    llm_timeout_seconds: float = 8.0
 
     # --- Complaints -------------------------------------------------------
     # Uploads: 1-3 photos per complaint, 8 MB each before processing, stored at

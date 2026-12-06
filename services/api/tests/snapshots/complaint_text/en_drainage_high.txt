@@ -1,0 +1,32 @@
+Drainage complaint - Complaint No. 1234 - Ward 7 (Vinobha Nagar) - Severity: High (71/100)
+
+To
+The Commissioner
+Davanagere City Corporation
+Davanagere, Karnataka
+
+Department: Drainage and Underground Drainage (UGD)
+Email: drainage@davanagerecity.example
+
+Subject: Drainage complaint - Complaint No. 1234 - Ward 7 (Vinobha Nagar) - Severity: High (71/100)
+
+Sir/Madam,
+
+I am filing a formal complaint about a blocked drain where water is stagnating and overflowing onto the street, making the area unsafe, at the location given below, inside Davanagere city limits.
+
+Complaint No.: 1234
+Category: Drainage
+Ward: Ward 7 - Vinobha Nagar (W07)
+Coordinates: 14.46450, 75.92130 (latitude, longitude, WGS84)
+Location on map: https://www.google.com/maps/search/?api=1&query=14.46450,75.92130
+Severity: High (71/100)
+Date of report: 05-12-2026
+
+Citizen's description:
+Water has been standing for three days and now smells. Mosquitoes are breeding next to the school gate.
+
+I request the Corporation to inspect this location and take the necessary action at the earliest.
+
+Yours faithfully,
+Citizen
+Civic Nexus, Davanagere

@@ -29,10 +29,29 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     service_name: str = AI_SERVICE_NAME
 
-    # Vision model (ONNX). Absent is fine in chunk 0; inference reports
-    # "unavailable" instead of crashing once the endpoint exists.
+    # --- Vision model -----------------------------------------------------
+    # Which model /analyze runs: "auto" (the ONNX file if it exists, otherwise the
+    # heuristic stand-in), "onnx" or "heuristic".
+    vision_model: str = "auto"
+    # Trained artefact, mounted or baked into the image. Never committed.
     onnx_model_path: str = "/models/vision.onnx"
     ai_model_version: str = "unversioned"
+    # Optional JSON list giving the class order of the trained file. Empty means
+    # app.vision.registry.DEFAULT_LABELS. See docs/ML_PLAN.md.
+    vision_labels_path: str = ""
+    # Development convenience: a broken artefact downgrades to the heuristic model
+    # instead of failing. A deployment that ships a real model sets this false.
+    vision_fallback_to_heuristic: bool = True
+    # Verdicts below this confidence are answered with "needs manual review" and
+    # a medium score rather than a guess.
+    min_confidence: float = 0.35
+
+    # --- /analyze limits --------------------------------------------------
+    max_images_per_request: int = 4
+    max_image_bytes: int = 8 * 1024 * 1024
+    # Shared secret the API's Celery worker sends as X-Internal-Token. Empty means
+    # "no check" (development only). The API reads the same AI_INTERNAL_TOKEN.
+    ai_internal_token: str = ""
 
     # Optional LLM used only to polish text. Deterministic templates are the
     # fallback and the only path when these are empty.

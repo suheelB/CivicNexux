@@ -119,6 +119,7 @@ make test          # pytest (api, ai), Vitest (admin), flutter test (mobile)
 make lint          # ruff + mypy, eslint + tsc, flutter analyze
 make migrate       # alembic upgrade head (PostGIS extension + schema + departments)
 make wards         # load ward polygons from infra/data/davanagere_wards.geojson
+make pois          # load schools/hospitals/markets from infra/data/davanagere_pois.geojson
 make staff m="--email x@y --role super_admin --password-stdin"   # create a staff login
 make migration m="add complaint tables"
 make setup         # local venvs, npm ci, flutter pub get + gen-l10n
@@ -167,3 +168,5 @@ and exists in both `en` and `kn`. Unreviewed Kannada is marked
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - components, data flow, complaint lifecycle.
+- [docs/ML_PLAN.md](docs/ML_PLAN.md) - vision model data, labelling guide, evaluation
+  metrics and the quarterly retrain loop.

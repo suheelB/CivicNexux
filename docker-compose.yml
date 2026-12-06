@@ -90,9 +90,13 @@ services:
       API_CORS_ORIGINS: ${API_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
       PHONE_HASH_PEPPER: ${PHONE_HASH_PEPPER:-civic_local_dev_change_me}
       AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai-service:8100}
+      AI_ANALYSIS_TIMEOUT_SECONDS: ${AI_ANALYSIS_TIMEOUT_SECONDS:-20}
+      AI_MAX_IMAGES: ${AI_MAX_IMAGES:-3}
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:-}
     volumes:
       - ./services/api:/app
-      # Ward boundary GeoJSON, read-only, for scripts/load_wards.py
+      # Ward boundaries and POIs, read-only, for scripts/load_wards.py and
+      # scripts/load_pois.py
       - ./infra/data:/data:ro
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
@@ -134,6 +138,9 @@ services:
       S3_USE_SSL: ${S3_USE_SSL:-false}
       PHONE_HASH_PEPPER: ${PHONE_HASH_PEPPER:-civic_local_dev_change_me}
       AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai-service:8100}
+      AI_ANALYSIS_TIMEOUT_SECONDS: ${AI_ANALYSIS_TIMEOUT_SECONDS:-20}
+      AI_MAX_IMAGES: ${AI_MAX_IMAGES:-3}
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:-}
     volumes:
       - ./services/api:/app
     depends_on:
@@ -154,6 +161,11 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ONNX_MODEL_PATH: ${ONNX_MODEL_PATH:-/models/vision.onnx}
       AI_MODEL_VERSION: ${AI_MODEL_VERSION:-unversioned}
+      VISION_MODEL: ${VISION_MODEL:-auto}
+      VISION_FALLBACK_TO_HEURISTIC: ${VISION_FALLBACK_TO_HEURISTIC:-true}
+      VISION_LABELS_PATH: ${VISION_LABELS_PATH:-}
+      MIN_CONFIDENCE: ${MIN_CONFIDENCE:-0.35}
+      AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}

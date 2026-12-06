@@ -20,6 +20,7 @@ EXPECTED_CHAIN = [
     "0003_seed_departments",
     "0004_auth_schema",
     "0005_complaint_submission",
+    "0006_ai_analysis",
 ]
 
 
@@ -49,5 +50,5 @@ def test_postgis_is_the_base_revision() -> None:
     assert oldest.revision == "0001_enable_postgis"
 
 
-def test_head_is_the_complaint_submission_schema() -> None:
-    assert _scripts().get_current_head() == "0005_complaint_submission"
+def test_head_is_the_ai_analysis_schema() -> None:
+    assert _scripts().get_current_head() == "0006_ai_analysis"

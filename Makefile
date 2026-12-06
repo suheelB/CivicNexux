@@ -23,7 +23,7 @@ endif
 
 .PHONY: help doctor ports env up down stop logs ps restart health test test-api test-ai test-admin \
 	test-mobile lint lint-api lint-ai lint-admin lint-mobile setup setup-api setup-ai setup-admin \
-	setup-mobile migrate migration wards staff gen-l10n mobile-platform ci
+	setup-mobile migrate migration wards pois staff gen-l10n mobile-platform ci
 
 help: ## List the available commands
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -120,6 +120,9 @@ migrate: ## Apply all migrations inside a one-off api container
 
 wards: ## Load ward boundaries from infra/data/davanagere_wards.geojson
 	$(COMPOSE) run --rm api python scripts/load_wards.py
+
+pois: ## Load schools/hospitals/markets from infra/data/davanagere_pois.geojson
+	$(COMPOSE) run --rm api python scripts/load_pois.py
 
 staff: ## Create a staff account: make staff m="--email x --role super_admin --password-stdin"
 	@test -n "$(m)" || (echo 'usage: make staff m="--email x@y --role super_admin --password-stdin"' && exit 1)

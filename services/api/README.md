@@ -155,6 +155,129 @@ Run the worker (it is part of `docker compose up`):
 docker compose logs -f worker          # "Task app.worker.tasks.analyze_complaint received"
 ```
 
+## Complaint letter (chunk 4)
+
+`app/complaint_text` writes the formal complaint that actually reaches a
+department, in Kannada and in English, from facts that are already resolved.
+
+| Module | What it owns |
+| --- | --- |
+| `facts.py` | `ComplaintFacts`: the frozen values a letter states, and the only place that decides how a coordinate (5 decimals), the Google Maps link, the IST report date and the ward line are written |
+| `glossary.py` | One Kannada word per concept (pothole, garbage, drain, ward, severity, plus the four severity labels), each with a `reviewed` flag |
+| `routing.py` | Category to department: pothole to Roads, garbage to Health and Sanitation, drainage to Drainage/UGD. Reads `departments`; falls back to a mirror of migration `0003` so a letter can be built without a session |
+| `templates.py` | One shared bilingual letter skeleton plus one problem clause per category |
+| `polish.py` | Optional, feature-flagged LLM rewrite and its client |
+| `validator.py` | Proof that a rewrite kept every fact |
+| `render.py` | `render_letter()`: template first, polished text only when it validates |
+
+```python
+from app.complaint_text import (
+    render_letter,
+    polisher_from_settings,
+    department_contact_for_category,
+)
+
+facts = ComplaintFacts(
+    complaint_id=complaint.id,
+    category=complaint.category,
+    severity=complaint.severity,
+    severity_score=complaint.ai_score,
+    latitude=latitude,
+    longitude=longitude,
+    ward_number=ward.ward_number,
+    ward_code=ward.code,
+    ward_name_en=ward.name_en,
+    ward_name_kn=ward.name_kn,
+    department=department_contact_for_category(session, complaint.category),
+    reported_at=complaint.created_at,
+    description=complaint.text_note,
+)
+letter = render_letter(facts, polisher_from_settings(settings))
+letter.subject.kn, letter.body.kn  # and the English pair
+```
+
+A letter states the complaint number, the ward in both languages, the coordinates to
+five decimals, a Google Maps link, the severity label and score, the report date and
+the citizen's own description, addressed to the department that owns the category.
+
+### The polish step is optional and cannot change facts
+
+`LLM_POLISH_ENABLED=false` (the default) means the templates are sent as written and
+no request leaves the API. When enabled, each language's body is rewritten and then
+checked against the original facts: the complaint id, both coordinates, the map link,
+the score and that language's severity label must all survive, and no five-decimal
+number other than the complaint's two coordinates may appear. One failure rejects
+that language's rewrite, records why in `ComplaintLetter.fallback_reasons`, and sends
+the template instead. `ComplaintLetter.template_body` always holds the deterministic
+version, so a dispatch record can show exactly what an officer approved.
+
+Snapshots live in `tests/snapshots/complaint_text/` (3 categories x 4 severities x 2
+languages). Regenerate deliberately and read the diff:
+
+```bash
+UPDATE_SNAPSHOTS=1 pytest tests/test_complaint_text_snapshots.py
+```
+
+### Kannada review
+
+Every Kannada string is a draft until a native speaker at the Corporation signs it
+off. Each glossary term carries `reviewed=False`, `TODO(kn-review)` sits on every
+Kannada line in `glossary.py` and on both Kannada builders in `templates.py`, and
+`unreviewed_terms()` lists exactly what is outstanding.
+`tests/test_complaint_text_kannada.py` fails if a marker or flag is dropped, so the
+outstanding review cannot be forgotten in a later chunk.
+
+## AI analysis (chunk 5)
+
+The Celery task `app.worker.tasks.analyze_complaint` is the AI pass. It reads the
+complaint's photos from object storage (the AI service needs no storage access),
+sends them to `services/ai`'s `POST /analyze` together with the context, and stores
+the verdict.
+
+What the task collects as context:
+
+| Feature | Source |
+| --- | --- |
+| `duplicate_count` | complaints pointing at this one through `duplicate_of` |
+| `age_days` | `created_at` to now |
+| `near_school_m`, `near_hospital_m`, `near_market_m` | `pois`, via `ST_DWithin` + `ST_Distance` (300 m search radius) |
+| `road_class` | not available yet - sent as unknown, which earns no points |
+
+What it writes:
+
+- `category` - the detected category, except when the model answered `other` (a
+  citizen's choice is not replaced with "unknown");
+- `ai_score`, `ai_severity`, `ai_reason` - the queryable summary;
+- `severity` - only while no officer has set it; an override is never overwritten;
+- `ai_analysis` (JSONB) - the full verdict for retraining: model version,
+  confidence, cues, reason codes (English and Kannada), context, photo keys;
+- one append-only event: `ai_analyzed`, or `ai_fallback`;
+- `status` - `submitted` to `ai_verified` only when the category matched; a
+  mismatch stays `submitted` for a human.
+
+Retry and fallback:
+
+- timeout, connection error or 5xx: retried 3 times with 30/60/90 s backoff;
+- when the attempts are spent, or on a 4xx or an unreadable photo: stored as
+  **medium** (`ai_score = 50`), `ai_reason` states manual review is needed, and the
+  complaint stays in the queue. No complaint is ever left without a severity;
+- the AI service is never called for a duplicate or a rejected report.
+
+`AI_INTERNAL_TOKEN` is sent as `X-Internal-Token` when set; leave it empty in
+development, where the AI service does not check it.
+
+Load the facility list severity uses:
+
+```bash
+make pois                                   # bash scripts/dev.sh pois
+```
+
+The file is `infra/data/davanagere_pois.geojson` (mounted at `/data`); see
+`infra/data/README.md` for what a real list must contain.
+
+Migration `0006_ai_analysis` adds `pois`, `complaints.ai_analysis` and the two new
+event types.
+
 ## Tests
 
 ```bash

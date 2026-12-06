@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from app.api.routes import health
+from app.api.routes import analyze, health
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
 
@@ -40,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.dependency_overrides[get_settings] = lambda: resolved
 
     application.include_router(health.router)
+    application.include_router(analyze.router)
     return application
 
 

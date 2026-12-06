@@ -54,6 +54,11 @@ class Complaint(Base, TimestampMixin):
         accuracy_m: Location accuracy the device reported, in metres.
         affected_count: 1 for a new problem; on the original it grows by one for
             every duplicate merged into it.
+        ai_analysis: The full AI verdict as returned by ``services/ai`` - model
+            version, confidence, reason codes, measured cues and the context
+            features used - kept verbatim so an officer override can be exported
+            for retraining. ``ai_score``/``ai_severity``/``ai_reason`` stay as the
+            queryable summary of it.
     """
 
     __tablename__ = "complaints"
@@ -64,6 +69,7 @@ class Complaint(Base, TimestampMixin):
         CheckConstraint("jsonb_typeof(photo_meta) = 'array'", name="photo_meta_is_array"),
         CheckConstraint("affected_count >= 1", name="affected_count_positive"),
         CheckConstraint("accuracy_m IS NULL OR accuracy_m >= 0", name="accuracy_non_negative"),
+        CheckConstraint("jsonb_typeof(ai_analysis) = 'object'", name="ai_analysis_is_object"),
         # Idempotency: one complaint per (citizen, client-generated id). NULLs are
         # distinct in PostgreSQL, so complaints without a client_id are unaffected.
         UniqueConstraint("user_id", "client_id", name="uq_complaints_user_id_client_id"),
@@ -118,6 +124,9 @@ class Complaint(Base, TimestampMixin):
     voice_note_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     accuracy_m: Mapped[float | None] = mapped_column(Double, nullable=True)
     affected_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+    ai_analysis: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
 
     def __repr__(self) -> str:
         """Return a debugging representation; coordinates are not included."""
