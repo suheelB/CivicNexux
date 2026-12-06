@@ -11,6 +11,7 @@ from app.dispatch.service import (
     due_dispatch_retries,
     retry_due_dispatches,
 )
+from app.models.department import Department
 from app.models.enums import (
     ComplaintCategory,
     ComplaintStatus,
@@ -21,6 +22,7 @@ from app.models.enums import (
     Severity,
 )
 from app.models.routing import RoutingRule
+from app.models.user import User
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
@@ -36,7 +38,7 @@ from tests.chunk6_helpers import (
 from tests.conftest import api_test_settings
 
 
-def _roads_with_whatsapp(db_session: Session):
+def _roads_with_whatsapp(db_session: Session) -> Department:
     """Return the roads department with a WhatsApp number configured."""
     roads = department(db_session, "roads")
     roads.contact_whatsapp = "+918192000001"
@@ -44,7 +46,9 @@ def _roads_with_whatsapp(db_session: Session):
     return roads
 
 
-def test_dispatch_sends_both_channels_and_forwards(db_session: Session, citizen, wards) -> None:
+def test_dispatch_sends_both_channels_and_forwards(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     roads = _roads_with_whatsapp(db_session)
     officer = make_officer(db_session, roads, whatsapp="+918192000002")
     make_rule(
@@ -88,7 +92,9 @@ def test_dispatch_sends_both_channels_and_forwards(db_session: Session, citizen,
     assert all(row.sent_at == now for row in rows)
 
 
-def test_dispatch_skips_a_channel_without_an_address(db_session: Session, citizen, wards) -> None:
+def test_dispatch_skips_a_channel_without_an_address(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     department(db_session, "roads")  # the seeded contact has no WhatsApp number
     complaint = make_complaint(db_session, citizen, wards[1])
     email = FakeChannel(DispatchChannel.EMAIL)
@@ -104,7 +110,7 @@ def test_dispatch_skips_a_channel_without_an_address(db_session: Session, citize
 
 
 def test_failed_dispatch_keeps_the_status_and_schedules_a_retry(
-    db_session: Session, citizen, wards
+    db_session: Session, citizen: User, wards: dict[int, int]
 ) -> None:
     roads = _roads_with_whatsapp(db_session)
     complaint = make_complaint(db_session, citizen, wards[1])
@@ -131,7 +137,9 @@ def test_failed_dispatch_keeps_the_status_and_schedules_a_retry(
     assert roads.id  # the department was still chosen
 
 
-def test_backoff_controls_when_a_retry_happens(db_session: Session, citizen, wards) -> None:
+def test_backoff_controls_when_a_retry_happens(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, wards[1])
     now = utcnow()
     dispatch_complaint(
@@ -166,7 +174,9 @@ def test_backoff_controls_when_a_retry_happens(db_session: Session, citizen, war
     ]
 
 
-def test_attempts_stop_at_the_cap(db_session: Session, citizen, wards) -> None:
+def test_attempts_stop_at_the_cap(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     settings = Settings(**api_test_settings().model_dump() | {"dispatch_max_attempts": 2})
     complaint = make_complaint(db_session, citizen, wards[1])
     now = utcnow()
@@ -194,7 +204,9 @@ def test_attempts_stop_at_the_cap(db_session: Session, citizen, wards) -> None:
     assert due_dispatch_retries(db_session, settings, now=now + timedelta(days=1)) == []
 
 
-def test_a_dispatched_complaint_is_not_sent_twice(db_session: Session, citizen, wards) -> None:
+def test_a_dispatched_complaint_is_not_sent_twice(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, wards[1])
     email = FakeChannel(DispatchChannel.EMAIL)
     dispatch_complaint(db_session, api_test_settings(), complaint, [email])
@@ -206,7 +218,9 @@ def test_a_dispatched_complaint_is_not_sent_twice(db_session: Session, citizen, 
     assert len(logs_for(db_session, complaint.id)) == 1
 
 
-def test_terminal_statuses_are_never_dispatched(db_session: Session, citizen, wards) -> None:
+def test_terminal_statuses_are_never_dispatched(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(
         db_session,
         citizen,
@@ -222,7 +236,9 @@ def test_terminal_statuses_are_never_dispatched(db_session: Session, citizen, wa
     assert email.calls == []
 
 
-def test_no_route_is_recorded_as_a_failure(db_session: Session, citizen, wards) -> None:
+def test_no_route_is_recorded_as_a_failure(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     db_session.execute(update(RoutingRule).values(active=False))
     db_session.flush()
     complaint = make_complaint(db_session, citizen, wards[1], category=ComplaintCategory.OTHER)
@@ -237,7 +253,9 @@ def test_no_route_is_recorded_as_a_failure(db_session: Session, citizen, wards) 
     assert event.payload["reason"] == "no_route"
 
 
-def test_a_missing_ward_is_reported_not_guessed(db_session: Session, citizen, wards) -> None:
+def test_a_missing_ward_is_reported_not_guessed(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, None)
     email = FakeChannel(DispatchChannel.EMAIL)
 
@@ -248,7 +266,7 @@ def test_a_missing_ward_is_reported_not_guessed(db_session: Session, citizen, wa
 
 
 def test_a_category_without_a_letter_gets_a_fact_only_notice(
-    db_session: Session, citizen, wards
+    db_session: Session, citizen: User, wards: dict[int, int]
 ) -> None:
     """``water_logging`` has no letter template, so no category sentence is invented."""
     complaint = make_complaint(
@@ -270,7 +288,9 @@ def test_a_category_without_a_letter_gets_a_fact_only_notice(
     assert event.payload["used_template"] is False
 
 
-def test_dispatch_stamps_the_sla_from_the_rules_table(db_session: Session, citizen, wards) -> None:
+def test_dispatch_stamps_the_sla_from_the_rules_table(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     from app.models.sla import SlaRule
 
     db_session.add(SlaRule(category=ComplaintCategory.POTHOLE, severity=Severity.HIGH, hours=12))

@@ -8,6 +8,7 @@ cover the six triggers and the two endpoints.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import timedelta
 
 import pytest
@@ -41,6 +42,7 @@ from sqlalchemy.orm import Session
 
 from tests.chunk6_helpers import LATITUDE, LONGITUDE, make_complaint
 from tests.conftest import api_test_settings, bearer
+from tests.fakes import RecordingMediaStorage
 from tests.images import jpeg_bytes
 
 PHONE = "+918192123456"
@@ -144,7 +146,9 @@ def _deliveries(session: Session, notification_id: int) -> list[NotificationDeli
 # --- localization ---------------------------------------------------------
 
 
-def test_a_kannada_citizen_is_told_in_kannada(db_session: Session, citizen, wards) -> None:
+def test_a_kannada_citizen_is_told_in_kannada(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, wards[1])
     _citizen_with_phone(db_session, citizen, locale="kn")
     register_device_token(db_session, citizen, token=TOKEN, platform="android")
@@ -170,7 +174,9 @@ def test_a_kannada_citizen_is_told_in_kannada(db_session: Session, citizen, ward
     assert push.sent[0].body == row.body
 
 
-def test_an_english_citizen_is_told_in_english(db_session: Session, citizen, wards) -> None:
+def test_an_english_citizen_is_told_in_english(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, wards[1])
     _citizen_with_phone(db_session, citizen, locale="en")
     register_device_token(db_session, citizen, token=TOKEN, platform="android")
@@ -218,7 +224,9 @@ def test_an_unsupported_language_renders_english_rather_than_blank() -> None:
     assert not _kannada(message.body)
 
 
-def test_a_missing_translation_falls_back_to_english(db_session: Session, citizen, wards) -> None:
+def test_a_missing_translation_falls_back_to_english(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     """A language with no strings for a variant still produces a real message."""
     complaint = make_complaint(db_session, citizen, wards[1])
     # Hindi is not a supported notification language; asking for it must not raise.
@@ -234,7 +242,7 @@ def test_a_missing_translation_falls_back_to_english(db_session: Session, citize
 
 
 def test_a_failed_push_falls_back_to_sms_and_logs_both_attempts(
-    db_session: Session, citizen, wards
+    db_session: Session, citizen: User, wards: dict[int, int]
 ) -> None:
     complaint = make_complaint(db_session, citizen, wards[1])
     _citizen_with_phone(db_session, citizen, locale="kn")
@@ -276,7 +284,7 @@ def test_a_failed_push_falls_back_to_sms_and_logs_both_attempts(
 
 
 def test_a_notification_is_still_stored_when_nothing_can_be_reached(
-    db_session: Session, citizen, wards
+    db_session: Session, citizen: User, wards: dict[int, int]
 ) -> None:
     complaint = make_complaint(db_session, citizen, wards[1])
     sms = RecordingSms()
@@ -302,7 +310,7 @@ def test_a_notification_is_still_stored_when_nothing_can_be_reached(
 
 
 def test_a_failed_push_with_no_phone_is_recorded_as_skipped(
-    db_session: Session, citizen, wards
+    db_session: Session, citizen: User, wards: dict[int, int]
 ) -> None:
     complaint = make_complaint(db_session, citizen, wards[1])
     register_device_token(db_session, citizen, token=TOKEN, platform="android")
@@ -322,7 +330,9 @@ def test_a_failed_push_with_no_phone_is_recorded_as_skipped(
     assert "push: fcm 401" in (row.error or "")
 
 
-def test_a_deleted_citizen_is_not_notified(db_session: Session, citizen, wards) -> None:
+def test_a_deleted_citizen_is_not_notified(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, wards[1])
     citizen.deleted_at = utcnow()
     db_session.flush()
@@ -344,7 +354,7 @@ def test_a_deleted_citizen_is_not_notified(db_session: Session, citizen, wards) 
 
 
 def test_a_resolved_message_carries_the_after_photo_link(
-    db_session: Session, citizen, wards
+    db_session: Session, citizen: User, wards: dict[int, int]
 ) -> None:
     complaint = make_complaint(
         db_session,
@@ -371,7 +381,7 @@ def test_a_resolved_message_carries_the_after_photo_link(
 
 
 def test_both_sides_of_a_duplicate_merge_are_told(
-    db_session: Session, citizen, citizen_factory, wards
+    db_session: Session, citizen: User, citizen_factory: Callable[..., User], wards: dict[int, int]
 ) -> None:
     reporter = citizen_factory()
     original = make_complaint(db_session, citizen, wards[1])
@@ -405,7 +415,9 @@ def test_both_sides_of_a_duplicate_merge_are_told(
     assert f"#{original.id}" in reporter_body
 
 
-def test_a_status_change_picks_the_matching_message(db_session: Session, citizen, wards) -> None:
+def test_a_status_change_picks_the_matching_message(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, wards[1], status=ComplaintStatus.FORWARDED)
     _citizen_with_phone(db_session, citizen, locale="kn")
     register_device_token(db_session, citizen, token=TOKEN, platform="android")
@@ -432,7 +444,9 @@ def test_a_status_change_picks_the_matching_message(db_session: Session, citizen
     )
 
 
-def test_dispatch_sends_the_forwarded_notification(db_session: Session, citizen, wards) -> None:
+def test_dispatch_sends_the_forwarded_notification(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, wards[1])
     _citizen_with_phone(db_session, citizen, locale="en")
     register_device_token(db_session, citizen, token=TOKEN, platform="android")
@@ -452,7 +466,7 @@ def test_dispatch_sends_the_forwarded_notification(db_session: Session, citizen,
 
 
 def test_posting_a_complaint_stores_the_received_notification(
-    client: TestClient, citizen, wards, db_session: Session
+    client: TestClient, citizen: User, wards: dict[int, int], db_session: Session
 ) -> None:
     response = client.post(
         "/complaints",
@@ -476,7 +490,11 @@ def test_posting_a_complaint_stores_the_received_notification(
 
 
 def test_the_history_returns_only_the_callers_own_notifications(
-    client: TestClient, citizen, citizen_factory, wards, db_session: Session
+    client: TestClient,
+    citizen: User,
+    citizen_factory: Callable[..., User],
+    wards: dict[int, int],
+    db_session: Session,
 ) -> None:
     other = citizen_factory()
     mine = make_complaint(db_session, citizen, wards[1])
@@ -509,7 +527,7 @@ def test_the_history_returns_only_the_callers_own_notifications(
 
 
 def test_registering_a_token_twice_moves_it_to_the_new_owner(
-    client: TestClient, citizen, citizen_factory, db_session: Session
+    client: TestClient, citizen: User, citizen_factory: Callable[..., User], db_session: Session
 ) -> None:
     other = citizen_factory()
     first = client.post("/notifications/devices", json={"token": TOKEN}, headers=bearer(citizen))
@@ -531,7 +549,11 @@ def test_registering_a_token_twice_moves_it_to_the_new_owner(
 
 
 def test_staff_status_change_notifies_the_citizen(
-    client: TestClient, citizen, citizen_factory, wards, db_session: Session
+    client: TestClient,
+    citizen: User,
+    citizen_factory: Callable[..., User],
+    wards: dict[int, int],
+    db_session: Session,
 ) -> None:
     staff = citizen_factory(UserRole.WARD_ENGINEER)
     complaint = make_complaint(db_session, citizen, wards[1], status=ComplaintStatus.FORWARDED)
@@ -558,7 +580,11 @@ def test_staff_status_change_notifies_the_citizen(
 
 
 def test_resolving_without_the_after_photo_is_refused(
-    client: TestClient, citizen, citizen_factory, wards, db_session: Session
+    client: TestClient,
+    citizen: User,
+    citizen_factory: Callable[..., User],
+    wards: dict[int, int],
+    db_session: Session,
 ) -> None:
     staff = citizen_factory(UserRole.WARD_ENGINEER)
     complaint = make_complaint(db_session, citizen, wards[1], status=ComplaintStatus.IN_PROGRESS)
@@ -576,11 +602,11 @@ def test_resolving_without_the_after_photo_is_refused(
 
 def test_resolving_sends_the_signed_after_photo_link(
     client: TestClient,
-    citizen,
-    citizen_factory,
-    wards,
+    citizen: User,
+    citizen_factory: Callable[..., User],
+    wards: dict[int, int],
     db_session: Session,
-    media_storage,
+    media_storage: RecordingMediaStorage,
 ) -> None:
     staff = citizen_factory(UserRole.WARD_ENGINEER)
     complaint = make_complaint(db_session, citizen, wards[1], status=ComplaintStatus.IN_PROGRESS)
@@ -604,7 +630,11 @@ def test_resolving_sends_the_signed_after_photo_link(
 
 
 def test_reopening_restarts_the_clock_and_notifies(
-    client: TestClient, citizen, citizen_factory, wards, db_session: Session
+    client: TestClient,
+    citizen: User,
+    citizen_factory: Callable[..., User],
+    wards: dict[int, int],
+    db_session: Session,
 ) -> None:
     staff = citizen_factory(UserRole.WARD_ENGINEER)
     complaint = make_complaint(
@@ -626,6 +656,7 @@ def test_reopening_restarts_the_clock_and_notifies(
 
     assert response.status_code == 200
     assert complaint.status is ComplaintStatus.REOPENED
+    assert complaint.sla_due_at is not None
     assert complaint.sla_due_at > utcnow()
     row = db_session.execute(
         select(Notification).where(Notification.complaint_id == complaint.id)

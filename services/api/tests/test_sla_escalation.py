@@ -6,6 +6,8 @@ from datetime import timedelta
 
 import pytest
 from app.auth.clock import utcnow
+from app.models.complaint import Complaint
+from app.models.department import Department
 from app.models.enums import (
     ComplaintCategory,
     ComplaintStatus,
@@ -16,7 +18,9 @@ from app.models.enums import (
     Severity,
     UserRole,
 )
+from app.models.officer import Officer
 from app.models.sla import SlaRule
+from app.models.user import User
 from app.sla.service import run_sla_sweep, sla_hours
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
@@ -33,7 +37,7 @@ from tests.chunk6_helpers import (
 from tests.conftest import api_test_settings
 
 
-def _sweep_setup(db_session: Session, wards):
+def _sweep_setup(db_session: Session, wards: dict[int, int]) -> tuple[Department, Officer, Officer]:
     """Return (roads, officer, supervisor) wired into one complaint each test makes."""
     roads = department(db_session, "roads")
     officer = make_officer(
@@ -89,14 +93,14 @@ def test_settings_defaults_apply_when_no_rule_matches(db_session: Session) -> No
 
 def _complaint(
     db_session: Session,
-    citizen,
-    wards,
+    citizen: User,
+    wards: dict[int, int],
     *,
     created_hours_ago: int,
     due_in_hours: int,
     officer_id: int,
     department_id: int,
-):
+) -> Complaint:
     """Create a forwarded complaint whose window straddles ``now``."""
     now = utcnow()
     return make_complaint(
@@ -113,7 +117,7 @@ def _complaint(
 
 
 def test_warning_is_sent_once_the_window_is_75_percent_used(
-    db_session: Session, citizen, wards
+    db_session: Session, citizen: User, wards: dict[int, int]
 ) -> None:
     roads, officer, _ = _sweep_setup(db_session, wards)
     # 72 h window: 54 h elapsed is exactly 75%.
@@ -151,7 +155,9 @@ def test_warning_is_sent_once_the_window_is_75_percent_used(
     assert rows[0].status is DispatchStatus.SENT
 
 
-def test_no_warning_before_the_threshold(db_session: Session, citizen, wards) -> None:
+def test_no_warning_before_the_threshold(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     roads, officer, _ = _sweep_setup(db_session, wards)
     complaint = _complaint(
         db_session,
@@ -170,7 +176,9 @@ def test_no_warning_before_the_threshold(db_session: Session, citizen, wards) ->
     assert events_for(db_session, complaint.id) == []
 
 
-def test_the_warning_is_not_repeated(db_session: Session, citizen, wards) -> None:
+def test_the_warning_is_not_repeated(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     roads, officer, _ = _sweep_setup(db_session, wards)
     complaint = _complaint(
         db_session,
@@ -190,7 +198,9 @@ def test_the_warning_is_not_repeated(db_session: Session, citizen, wards) -> Non
     assert len(events_for(db_session, complaint.id)) == 1
 
 
-def test_a_breach_escalates_to_the_supervisor(db_session: Session, citizen, wards) -> None:
+def test_a_breach_escalates_to_the_supervisor(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     roads, officer, supervisor = _sweep_setup(db_session, wards)
     complaint = _complaint(
         db_session,
@@ -218,7 +228,9 @@ def test_a_breach_escalates_to_the_supervisor(db_session: Session, citizen, ward
     assert event.payload["department_id"] == roads.id
 
 
-def test_a_breach_is_not_repeated(db_session: Session, citizen, wards) -> None:
+def test_a_breach_is_not_repeated(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     roads, officer, _ = _sweep_setup(db_session, wards)
     complaint = _complaint(
         db_session,
@@ -238,7 +250,9 @@ def test_a_breach_is_not_repeated(db_session: Session, citizen, wards) -> None:
     assert len(events_for(db_session, complaint.id)) == 1
 
 
-def test_warning_then_breach_on_later_sweeps(db_session: Session, citizen, wards) -> None:
+def test_warning_then_breach_on_later_sweeps(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     roads, officer, _ = _sweep_setup(db_session, wards)
     complaint = _complaint(
         db_session,
@@ -268,7 +282,7 @@ def test_warning_then_breach_on_later_sweeps(db_session: Session, citizen, wards
 
 
 def test_a_failed_notice_is_retried_rather_than_marked_sent(
-    db_session: Session, citizen, wards
+    db_session: Session, citizen: User, wards: dict[int, int]
 ) -> None:
     roads, officer, _ = _sweep_setup(db_session, wards)
     complaint = _complaint(
@@ -298,7 +312,7 @@ def test_a_failed_notice_is_retried_rather_than_marked_sent(
 
 
 def test_a_complaint_without_a_department_is_counted_not_guessed(
-    db_session: Session, citizen, wards
+    db_session: Session, citizen: User, wards: dict[int, int]
 ) -> None:
     complaint = make_complaint(
         db_session,
@@ -316,7 +330,9 @@ def test_a_complaint_without_a_department_is_counted_not_guessed(
     assert complaint.escalated_at is None
 
 
-def test_terminal_complaints_are_not_swept(db_session: Session, citizen, wards) -> None:
+def test_terminal_complaints_are_not_swept(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     roads, officer, _ = _sweep_setup(db_session, wards)
     make_complaint(
         db_session,
@@ -336,7 +352,9 @@ def test_terminal_complaints_are_not_swept(db_session: Session, citizen, wards) 
     assert result.escalations == 0
 
 
-def test_reopened_complaints_are_swept_again(db_session: Session, citizen, wards) -> None:
+def test_reopened_complaints_are_swept_again(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     roads, officer, _ = _sweep_setup(db_session, wards)
     complaint = _complaint(
         db_session,
@@ -356,7 +374,7 @@ def test_reopened_complaints_are_swept_again(db_session: Session, citizen, wards
 
 
 def test_officer_severity_override_is_what_the_deadline_uses(
-    db_session: Session, citizen, wards
+    db_session: Session, citizen: User, wards: dict[int, int]
 ) -> None:
     roads, officer, _ = _sweep_setup(db_session, wards)
     complaint = make_complaint(

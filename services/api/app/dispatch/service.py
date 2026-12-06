@@ -18,7 +18,7 @@ instead of the citizen losing their complaint to a mail outage.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -428,7 +428,7 @@ def dispatch_complaint(
     session: Session,
     settings: Settings,
     complaint: Complaint,
-    channels: list[Channel],
+    channels: Sequence[Channel],
     *,
     now: datetime | None = None,
 ) -> DispatchOutcome:
@@ -638,7 +638,7 @@ def due_dispatch_retries(
 def retry_due_dispatches(
     session: Session,
     settings: Settings,
-    channels: Callable[[], list[Channel]],
+    channels: Callable[[], Sequence[Channel]],
     *,
     now: datetime | None = None,
 ) -> list[DispatchOutcome]:

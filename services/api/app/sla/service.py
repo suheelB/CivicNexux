@@ -16,6 +16,7 @@ instead of silently marking a warning as delivered.
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -274,7 +275,7 @@ def _supervisor_contact(
 def _notify(
     session: Session,
     settings: Settings,
-    channels: list[Channel],
+    channels: Sequence[Channel],
     complaint: Complaint,
     *,
     department: Department,
@@ -335,7 +336,7 @@ def _notify(
 def run_sla_sweep(
     session: Session,
     settings: Settings,
-    channels: list[Channel],
+    channels: Sequence[Channel],
     *,
     now: datetime | None = None,
 ) -> SlaSweepResult:

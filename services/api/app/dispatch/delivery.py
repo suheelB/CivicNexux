@@ -9,7 +9,7 @@ their failures are recorded.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -92,7 +92,7 @@ def attempts_so_far(
 def deliver(
     session: Session,
     settings: Settings,
-    channels: list[Channel],
+    channels: Sequence[Channel],
     *,
     complaint_id: int,
     department_id: int,

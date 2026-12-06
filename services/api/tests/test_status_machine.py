@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import timedelta
 
 import pytest
 from app.auth.clock import utcnow
+from app.models.complaint import Complaint
 from app.models.enums import ComplaintStatus, EventType, Severity, UserRole
+from app.models.user import User
 from app.sla.service import reopen_complaint
 from app.status.machine import (
     ALLOWED_TRANSITIONS,
@@ -21,12 +24,24 @@ from tests.chunk6_helpers import events_for, make_complaint
 from tests.conftest import api_test_settings
 
 
-def test_the_canonical_chain_is_legal(db_session: Session, citizen, wards) -> None:
+def status_of(complaint: Complaint) -> ComplaintStatus:
+    """Return a complaint's stored status without mypy narrowing the attribute.
+
+    The ORM row is mutated by ``transition_status``; a bare
+    ``assert complaint.status is X`` would make mypy assume the attribute keeps
+    that literal for the rest of the test, and flag the later, correct checks.
+    """
+    return complaint.status
+
+
+def test_the_canonical_chain_is_legal(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, wards[1], status=ComplaintStatus.FORWARDED)
     now = utcnow()
 
     transition_status(db_session, complaint, ComplaintStatus.IN_PROGRESS, now=now)
-    assert complaint.status is ComplaintStatus.IN_PROGRESS
+    assert status_of(complaint) is ComplaintStatus.IN_PROGRESS
 
     event = transition_status(
         db_session,
@@ -36,7 +51,7 @@ def test_the_canonical_chain_is_legal(db_session: Session, citizen, wards) -> No
         note="Drain rebuilt",
         now=now,
     )
-    assert complaint.status is ComplaintStatus.RESOLVED
+    assert status_of(complaint) is ComplaintStatus.RESOLVED
     assert complaint.after_photo_url == "complaints/1/after/00.jpg"
     assert event is not None
     assert event.from_status is ComplaintStatus.IN_PROGRESS
@@ -44,10 +59,12 @@ def test_the_canonical_chain_is_legal(db_session: Session, citizen, wards) -> No
     assert event.payload["reason"] == "Drain rebuilt"
 
     transition_status(db_session, complaint, ComplaintStatus.CLOSED, now=now)
-    assert complaint.status is ComplaintStatus.CLOSED
+    assert status_of(complaint) is ComplaintStatus.CLOSED
 
 
-def test_illegal_edges_are_refused(db_session: Session, citizen, wards) -> None:
+def test_illegal_edges_are_refused(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     pairs = [
         (ComplaintStatus.SUBMITTED, ComplaintStatus.RESOLVED),
         (ComplaintStatus.FORWARDED, ComplaintStatus.REOPENED),
@@ -71,7 +88,9 @@ def test_illegal_edges_are_refused(db_session: Session, citizen, wards) -> None:
         assert complaint.status is current
 
 
-def test_resolving_requires_an_after_photo(db_session: Session, citizen, wards) -> None:
+def test_resolving_requires_an_after_photo(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, wards[1], status=ComplaintStatus.FORWARDED)
 
     with pytest.raises(AfterPhotoRequired):
@@ -81,7 +100,9 @@ def test_resolving_requires_an_after_photo(db_session: Session, citizen, wards) 
     assert complaint.after_photo_url is None
 
 
-def test_a_previous_after_photo_is_enough(db_session: Session, citizen, wards) -> None:
+def test_a_previous_after_photo_is_enough(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(
         db_session,
         citizen,
@@ -95,7 +116,7 @@ def test_a_previous_after_photo_is_enough(db_session: Session, citizen, wards) -
     assert complaint.status is ComplaintStatus.RESOLVED
 
 
-def test_a_noop_writes_nothing(db_session: Session, citizen, wards) -> None:
+def test_a_noop_writes_nothing(db_session: Session, citizen: User, wards: dict[int, int]) -> None:
     complaint = make_complaint(db_session, citizen, wards[1], status=ComplaintStatus.IN_PROGRESS)
 
     assert transition_status(db_session, complaint, ComplaintStatus.IN_PROGRESS) is None
@@ -116,7 +137,9 @@ def test_can_transition_reports_the_edges() -> None:
     assert not can_transition(ComplaintStatus.RESOLVED, ComplaintStatus.IN_PROGRESS)
 
 
-def test_status_change_event_records_the_actor(db_session: Session, citizen_factory, wards) -> None:
+def test_status_change_event_records_the_actor(
+    db_session: Session, citizen_factory: Callable[..., User], wards: dict[int, int]
+) -> None:
     engineer = citizen_factory(UserRole.WARD_ENGINEER)
     complaint = make_complaint(
         db_session,
@@ -133,7 +156,9 @@ def test_status_change_event_records_the_actor(db_session: Session, citizen_fact
     assert event.actor_role is UserRole.WARD_ENGINEER
 
 
-def test_system_transitions_have_no_actor(db_session: Session, citizen, wards) -> None:
+def test_system_transitions_have_no_actor(
+    db_session: Session, citizen: User, wards: dict[int, int]
+) -> None:
     complaint = make_complaint(db_session, citizen, wards[1], status=ComplaintStatus.AI_VERIFIED)
 
     transition_status(db_session, complaint, ComplaintStatus.FORWARDED)
@@ -144,7 +169,7 @@ def test_system_transitions_have_no_actor(db_session: Session, citizen, wards) -
 
 
 def test_reopening_gives_a_fresh_deadline(
-    db_session: Session, citizen, citizen_factory, wards
+    db_session: Session, citizen: User, citizen_factory: Callable[..., User], wards: dict[int, int]
 ) -> None:
     engineer = citizen_factory(UserRole.WARD_ENGINEER)
     now = utcnow()
@@ -178,7 +203,7 @@ def test_reopening_gives_a_fresh_deadline(
 
 
 def test_reopening_requires_a_resolved_complaint(
-    db_session: Session, citizen, citizen_factory, wards
+    db_session: Session, citizen: User, citizen_factory: Callable[..., User], wards: dict[int, int]
 ) -> None:
     engineer = citizen_factory(UserRole.WARD_ENGINEER)
     complaint = make_complaint(db_session, citizen, wards[1], status=ComplaintStatus.IN_PROGRESS)
