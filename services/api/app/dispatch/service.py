@@ -50,11 +50,13 @@ from app.models.enums import (
     DispatchPurpose,
     DispatchStatus,
     EventType,
+    NotificationKind,
     Severity,
 )
 from app.models.event import Event
 from app.models.officer import Officer
 from app.models.ward import Ward
+from app.notifications.service import notify_complaint
 from app.routing.engine import NoRoute, resolve_route
 from app.sla.service import sla_hours
 from app.status.machine import transition_status
@@ -564,6 +566,10 @@ def dispatch_complaint(
     transition_status(session, complaint, ComplaintStatus.FORWARDED, actor=None, now=timestamp)
     _event(session, complaint, EventType.DISPATCHED, payload, timestamp)
     session.commit()
+
+    # The department was told by email/WhatsApp; now the citizen is told, in their
+    # own language, that the report has reached someone responsible.
+    notify_complaint(session, settings, complaint, NotificationKind.FORWARDED)
 
     logger.info(
         "complaint %s dispatched to department %s via %s",

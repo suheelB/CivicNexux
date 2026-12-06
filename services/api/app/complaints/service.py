@@ -36,10 +36,17 @@ from app.complaints.queue import AnalysisQueue
 from app.complaints.storage import MediaStorage, photo_key, voice_key
 from app.core.config import Settings
 from app.models.complaint import Complaint
-from app.models.enums import ComplaintCategory, ComplaintStatus, EventType, UserRole
+from app.models.enums import (
+    ComplaintCategory,
+    ComplaintStatus,
+    EventType,
+    NotificationKind,
+    UserRole,
+)
 from app.models.event import Event
 from app.models.user import User
 from app.models.ward import Ward
+from app.notifications.service import notify_complaint
 from app.wards.loader import ward_id_for_point
 
 
@@ -288,6 +295,23 @@ def create_complaint(
     # citizen just filed. The row stays `submitted` and the AI pass can pick it up.
     if original is None:
         queue.enqueue(complaint.id)
+
+    # Tell the citizen what happened, after the rows are safely stored. Notifications
+    # never raise, and their commit happens after this one, so a dead push provider
+    # cannot cost the citizen their report.
+    if original is None:
+        notify_complaint(session, settings, complaint, NotificationKind.RECEIVED)
+    else:
+        # Both sides of a merge hear about it: the owner of the original learns the
+        # problem is bigger than they reported, the reporter learns where to follow.
+        notify_complaint(session, settings, original, NotificationKind.DUPLICATE_MERGED)
+        notify_complaint(
+            session,
+            settings,
+            complaint,
+            NotificationKind.DUPLICATE_MERGED,
+            merged_into=original.id,
+        )
     return complaint, False
 
 

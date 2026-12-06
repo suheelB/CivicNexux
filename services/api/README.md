@@ -388,6 +388,54 @@ Run the scheduler:
 docker compose up -d beat                # one replica only
 ```
 
+## Citizen notifications (chunk 7)
+
+The citizen hears about six moments, in the language they chose at sign-up:
+
+| Kind | Trigger |
+| --- | --- |
+| `received` | `POST /complaints` committed (a duplicate reports `duplicate_merged` instead) |
+| `forwarded` | `dispatch_complaint` reached at least one department channel |
+| `in_progress` | staff moved the complaint to `in_progress` |
+| `resolved` | staff resolved it - the body carries a signed after-photo link |
+| `reopened` | `reopen_complaint` restarted the SLA clock |
+| `duplicate_merged` | a new report was merged - both reporters are told |
+
+### Language
+
+`users.locale` decides: `kn` gets Kannada script, everything else - including an
+empty value or an unsupported tag such as `fr` - gets English. A missing
+translation also falls back to English, so a new language can never produce a
+blank message. Every Kannada line in `app/notifications/messages.py` is a draft
+marked `TODO(kn-review)` until the Corporation signs it off.
+
+The message is rendered once and stored as sent (`notifications.title`/`body`), so
+editing a template later does not rewrite what a citizen already read.
+
+### Delivery
+
+1. **Push** to the newest active `device_tokens` row for the account, through
+   `PUSH_PROVIDER` - `mock` (logs a masked token, counts as delivered) or `fcm`
+   (legacy HTTP endpoint, needs `FCM_SERVER_KEY`).
+2. **SMS fallback** when push could not be delivered, through `SMS_PROVIDER` -
+   `console` (masked number) or `http` (`{to, body}` to `SMS_API_URL`). The number
+   is decrypted from `users.phone_encrypted` for this call only.
+3. Every channel call becomes a `notification_deliveries` row (channel, attempt,
+   status, provider id, error, masked recipient). A citizen with neither a token
+   nor a number gets `status = skipped` with the reason - not invented as a failure.
+
+A deleted account is never contacted, and notifications are not retried behind the
+citizen's back: a milestone is not a legal document.
+
+| Route | Who | Notes |
+| --- | --- | --- |
+| `GET /notifications` | authenticated | own rows only, newest first, `limit`/`offset` |
+| `POST /notifications/devices` | authenticated | register/refresh an FCM token; re-posting moves it to the new owner |
+| `POST /admin/complaints/{id}/status` | any staff role | the trigger surface for `in_progress`/`resolved`/`reopened`; 409 with the machine's code when refused |
+
+Migration `0008_citizen_notifications` adds `device_tokens`, `notifications` and
+`notification_deliveries`.
+
 ## Tests
 
 ```bash

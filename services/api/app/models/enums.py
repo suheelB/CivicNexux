@@ -132,3 +132,39 @@ class DispatchPurpose(StrEnum):
     DISPATCH = "dispatch"
     SLA_WARNING = "sla_warning"
     SLA_ESCALATION = "sla_escalation"
+
+
+class NotificationKind(StrEnum):
+    """Citizen milestones that produce one notification.
+
+    These are the six moments chunk 7 promises: the report is received, it reaches
+    a department, work starts, it is resolved, it is reopened, or another report is
+    merged into it (and vice versa).
+    """
+
+    RECEIVED = "received"
+    FORWARDED = "forwarded"
+    IN_PROGRESS = "in_progress"
+    RESOLVED = "resolved"
+    REOPENED = "reopened"
+    DUPLICATE_MERGED = "duplicate_merged"
+
+
+class NotificationChannel(StrEnum):
+    """How a notification reached (or was meant to reach) the citizen."""
+
+    PUSH = "push"
+    SMS = "sms"
+
+
+class NotificationStatus(StrEnum):
+    """Outcome of one notification.
+
+    ``skipped`` is not a failure: the citizen simply has no device token and no
+    reachable number, so nothing was addressed.
+    """
+
+    PENDING = "pending"
+    SENT = "sent"
+    FAILED = "failed"
+    SKIPPED = "skipped"

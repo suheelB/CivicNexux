@@ -35,6 +35,7 @@ from app.models.enums import (
     DispatchChannel,
     DispatchPurpose,
     EventType,
+    NotificationKind,
     Severity,
     UserRole,
 )
@@ -42,6 +43,7 @@ from app.models.event import Event
 from app.models.officer import Officer
 from app.models.sla import SlaRule
 from app.models.user import User
+from app.notifications.service import notify_complaint
 from app.status.machine import transition_status
 
 logger = logging.getLogger(__name__)
@@ -531,4 +533,8 @@ def reopen_complaint(
     complaint.sla_warned_at = None
     complaint.escalated_at = None
     session.flush()
+
+    # The citizen reported the problem again by reopening it, so they are owed an
+    # acknowledgement that the clock has restarted. notify_complaint commits.
+    notify_complaint(session, settings, complaint, NotificationKind.REOPENED)
     return event

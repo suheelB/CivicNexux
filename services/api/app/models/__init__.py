@@ -9,6 +9,7 @@ from __future__ import annotations
 from app.models.auth import Consent, OtpChallenge, RefreshToken
 from app.models.complaint import Complaint
 from app.models.department import Department
+from app.models.device import DeviceToken
 from app.models.dispatch import DispatchLog
 from app.models.enums import (
     ComplaintCategory,
@@ -17,11 +18,15 @@ from app.models.enums import (
     DispatchPurpose,
     DispatchStatus,
     EventType,
+    NotificationChannel,
+    NotificationKind,
+    NotificationStatus,
     PoiKind,
     Severity,
     UserRole,
 )
 from app.models.event import Event
+from app.models.notification import Notification, NotificationDelivery
 from app.models.officer import Officer
 from app.models.poi import Poi
 from app.models.routing import RoutingRule
@@ -35,12 +40,18 @@ __all__ = [
     "ComplaintCategory",
     "ComplaintStatus",
     "Department",
+    "DeviceToken",
     "DispatchChannel",
     "DispatchLog",
     "DispatchPurpose",
     "DispatchStatus",
     "Event",
     "EventType",
+    "Notification",
+    "NotificationChannel",
+    "NotificationDelivery",
+    "NotificationKind",
+    "NotificationStatus",
     "Officer",
     "OtpChallenge",
     "Poi",

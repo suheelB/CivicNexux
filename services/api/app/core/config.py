@@ -132,6 +132,24 @@ class Settings(BaseSettings):
     # Celery beat cadence for the SLA sweep and the dispatch retry scan.
     sla_sweep_interval_minutes: int = 15
 
+    # --- Citizen notifications (chunk 7) ----------------------------------
+    # Push goes through FCM. ``mock`` logs a masked token and counts as delivered,
+    # which is what dev and CI use; ``fcm`` posts to the legacy HTTP endpoint, which
+    # needs FCM_SERVER_KEY. The HTTP v1 API needs an OAuth2 service account and is
+    # deliberately not implemented yet.
+    notifications_enabled: bool = True
+    push_provider: str = "mock"  # mock | fcm
+    fcm_endpoint: str = "https://fcm.googleapis.com/fcm/send"
+    fcm_server_key: str = ""
+    push_timeout_seconds: float = 10.0
+
+    # SMS is the fallback when push cannot be delivered. ``console`` logs a masked
+    # number; ``http`` POSTs {to, body} to SMS_API_URL.
+    sms_provider: str = "console"  # console | http
+    sms_api_url: str = ""
+    sms_api_token: str = ""
+    sms_timeout_seconds: float = 10.0
+
     # --- Complaints -------------------------------------------------------
     # Uploads: 1-3 photos per complaint, 8 MB each before processing, stored at
     # most 1600 px on the long edge as a quality-82 JPEG.
