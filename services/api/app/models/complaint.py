@@ -43,7 +43,13 @@ class Complaint(Base, TimestampMixin):
         status: Current lifecycle state; each change is appended to ``events``.
         ward_id: Ward that contains ``location``.
         department_id: Department responsible; ``None`` until dispatch routing.
+        officer_id: Officer named by the routing rule, or ``None`` for the inbox.
+        road_owner: Who maintains the road (``corporation``, ``pwd``, ...). One of
+            the routing dimensions; ``None`` until somebody records it.
         sla_due_at: Resolution deadline derived from ``sla_rules``.
+        sla_warned_at: When the 75% warning was sent, so it is sent only once.
+        escalated_at: When the breach escalation was sent, so it is sent only once.
+        after_photo_url: Object key of the "after" photo. Required to resolve.
         duplicate_of: The original complaint this one duplicates.
         photo_urls: Object-storage keys, newest last.
         photo_meta: Per-photo metadata (key, dimensions, GPS read from EXIF). The
@@ -109,7 +115,14 @@ class Complaint(Base, TimestampMixin):
     department_id: Mapped[int | None] = mapped_column(
         ForeignKey("departments.id", ondelete="RESTRICT"), nullable=True
     )
+    officer_id: Mapped[int | None] = mapped_column(
+        ForeignKey("officers.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    road_owner: Mapped[str | None] = mapped_column(String(40), nullable=True)
     sla_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    sla_warned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    escalated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    after_photo_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     duplicate_of: Mapped[int | None] = mapped_column(
         ForeignKey("complaints.id", ondelete="SET NULL"), nullable=True, index=True
     )

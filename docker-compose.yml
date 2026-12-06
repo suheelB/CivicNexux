@@ -93,6 +93,20 @@ services:
       AI_ANALYSIS_TIMEOUT_SECONDS: ${AI_ANALYSIS_TIMEOUT_SECONDS:-20}
       AI_MAX_IMAGES: ${AI_MAX_IMAGES:-3}
       AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:-}
+      # Chunk 6: dispatch and SLA notices. Dev keeps the console email channel and
+      # the mock WhatsApp provider; production sets EMAIL_PROVIDER=smtp and a host.
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-complaints@davanagerecity.example}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-mock}
+      WHATSAPP_API_URL: ${WHATSAPP_API_URL:-}
+      WHATSAPP_API_TOKEN: ${WHATSAPP_API_TOKEN:-}
+      AUTO_DISPATCH_AFTER_ANALYSIS: ${AUTO_DISPATCH_AFTER_ANALYSIS:-true}
+      SLA_SWEEP_INTERVAL_MINUTES: ${SLA_SWEEP_INTERVAL_MINUTES:-15}
     volumes:
       - ./services/api:/app
       # Ward boundaries and POIs, read-only, for scripts/load_wards.py and
@@ -141,6 +155,51 @@ services:
       AI_ANALYSIS_TIMEOUT_SECONDS: ${AI_ANALYSIS_TIMEOUT_SECONDS:-20}
       AI_MAX_IMAGES: ${AI_MAX_IMAGES:-3}
       AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN:-}
+      # Chunk 6: dispatch and SLA notices. Dev keeps the console email channel and
+      # the mock WhatsApp provider; production sets EMAIL_PROVIDER=smtp and a host.
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-complaints@davanagerecity.example}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-mock}
+      WHATSAPP_API_URL: ${WHATSAPP_API_URL:-}
+      WHATSAPP_API_TOKEN: ${WHATSAPP_API_TOKEN:-}
+      AUTO_DISPATCH_AFTER_ANALYSIS: ${AUTO_DISPATCH_AFTER_ANALYSIS:-true}
+      SLA_SWEEP_INTERVAL_MINUTES: ${SLA_SWEEP_INTERVAL_MINUTES:-15}
+    volumes:
+      - ./services/api:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Celery beat: the 15-minute SLA sweep and the dispatch retry scan. Exactly one
+  # replica - two schedulers would fire every periodic task twice.
+  beat:
+    build:
+      context: ./services/api
+    image: civic-nexus-api
+    container_name: civic-beat
+    command: ["celery", "-A", "app.worker.celery_app", "beat", "--loglevel=info"]
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://civic:civic_local_dev@postgres:5432/civic_nexus}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/1}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://redis:6379/2}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:-complaints@davanagerecity.example}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-mock}
+      WHATSAPP_API_URL: ${WHATSAPP_API_URL:-}
+      SLA_SWEEP_INTERVAL_MINUTES: ${SLA_SWEEP_INTERVAL_MINUTES:-15}
     volumes:
       - ./services/api:/app
     depends_on:

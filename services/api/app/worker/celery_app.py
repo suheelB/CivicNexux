@@ -34,3 +34,18 @@ celery_app.conf.update(
     enable_utc=True,
 )
 celery_app.autodiscover_tasks(["app.worker"])
+
+#: Beat cadence. Both scans are idempotent, so a late or repeated tick is harmless:
+#: the SLA sweep marks what it sent, and the dispatch retry only picks rows whose
+#: backoff has genuinely elapsed.
+_SWEEP_SECONDS = settings.sla_sweep_interval_minutes * 60
+celery_app.conf.beat_schedule = {
+    "sla-sweep": {
+        "task": "app.worker.tasks.sla_sweep",
+        "schedule": float(_SWEEP_SECONDS),
+    },
+    "dispatch-retry": {
+        "task": "app.worker.tasks.retry_failed_dispatches",
+        "schedule": float(_SWEEP_SECONDS),
+    },
+}

@@ -278,6 +278,116 @@ The file is `infra/data/davanagere_pois.geojson` (mounted at `/data`); see
 Migration `0006_ai_analysis` adds `pois`, `complaints.ai_analysis` and the two new
 event types.
 
+## Routing, dispatch and SLA (chunk 6)
+
+### Routing
+
+`routing_rules` is a configuration table, not code: an officer adds a row and the
+next complaint follows it. Each row narrows zero or more of three selectors -
+`category`, `ward_id`, `road_owner` - and names a `department_id` plus an optional
+`officer_id`.
+
+Precedence is specificity first, `priority` second:
+
+1. category + ward + road owner;
+2. any two of them;
+3. any one of them;
+4. a catch-all row (all three `NULL`);
+5. when no rule matches, the department whose `categories` array owns the category
+   (the pre-chunk-6 behaviour), so an empty table is still safe.
+
+A rule that names a ward or a road owner only matches when the complaint has that
+value: an unknown owner never matches an owner-specific rule. If neither a rule nor
+a department covers the category, dispatch writes a `dispatch_failed` event with
+`reason: no_route` and the status stays `ai_verified`; nothing is guessed.
+
+The selector is unique with `NULLS NOT DISTINCT`, so two "any ward" rules for one
+category cannot disagree.
+
+### Dispatch
+
+`app.dispatch.service.dispatch_complaint` runs after the AI pass (the analysis task
+queues it when `AUTO_DISPATCH_AFTER_ANALYSIS=true`, the default) and:
+
+1. refuses resolved, closed, duplicate and rejected complaints;
+2. routes the complaint and composes the message - the chunk-4 bilingual letter,
+   or, for a category with no template (`road_damage`, `water_logging`, `other`), a
+   fact-only notice that states the id, ward, coordinates, map link, severity and
+   description without inventing a category sentence;
+3. sends it on email and WhatsApp, one `dispatch_log` row per attempt with its
+   `purpose` (`dispatch`), recipient, attempt number, provider id or error;
+4. stamps `department_id`, `officer_id` and `sla_due_at`, appends `routed`,
+   `status_changed` (`ai_verified -> forwarded`) and `dispatched` events.
+
+A channel with no address (no department WhatsApp number) is skipped without a log
+row, so "not configured" never looks like a failure. If **every** channel fails the
+complaint keeps its status and each failed row gets `next_attempt_at`:
+
+| Attempt | Wait before the next try |
+| --- | --- |
+| 1 | 60 s |
+| 2 | 120 s |
+| 3 | 240 s |
+| 4 | 480 s |
+| 5 | none - `DISPATCH_MAX_ATTEMPTS` reached |
+
+The wait is capped at `DISPATCH_BACKOFF_CAP_SECONDS` (1 h). Celery beat retries only
+the newest failed attempt per channel whose backoff has elapsed, and never a
+complaint that already has a successful send.
+
+`EMAIL_PROVIDER=console` (dev, CI) logs one line and counts as delivered;
+`EMAIL_PROVIDER=smtp` uses `SMTP_*`. WhatsApp is `mock` until a provider is
+contracted; `http` POSTs `{to, subject, body}` to `WHATSAPP_API_URL`.
+
+### SLA
+
+The window comes from `sla_rules`, most specific first: category + severity, then
+category, then severity, then the settings defaults. Migration `0007` seeds the
+agreed rows: **Critical 24 h, High 72 h, Medium 7 d (168 h), Low 14 d (336 h)**.
+
+Celery beat runs two scans every `SLA_SWEEP_INTERVAL_MINUTES` (15 by default):
+
+* `app.worker.tasks.sla_sweep` - at `SLA_WARNING_FRACTION` (75%) of the window it
+  warns the assigned officer once (`sla_warned_at`, event `sla_warning`); once the
+  deadline passes it escalates to the supervisor once (`escalated_at`, event
+  `sla_breached`). The supervisor is the department-wide officer (no ward), else the
+  commissioner, else the department inbox.
+* `app.worker.tasks.retry_failed_dispatches` - retries the sends above.
+
+Both notices go through the same channels and the same `dispatch_log`, with purpose
+`sla_warning` or `sla_escalation`. A notice is only marked as sent after a channel
+accepted it, so a mail outage is retried on the next sweep instead of disappearing.
+
+Only `forwarded`, `in_progress` and `reopened` complaints are swept; `resolved`,
+`closed`, `duplicate` and `rejected` are out of scope.
+
+### Status machine
+
+`app.status.machine` owns the allowed edges:
+
+| From | May become |
+| --- | --- |
+| `submitted` | `ai_verified`, `forwarded`, `duplicate`, `rejected` |
+| `ai_verified` | `forwarded`, `duplicate`, `rejected` |
+| `forwarded` | `in_progress`, `resolved`, `rejected` |
+| `in_progress` | `resolved` |
+| `resolved` | `reopened`, `closed` |
+| `reopened` | `in_progress`, `resolved` |
+| `closed`, `duplicate`, `rejected` | nothing (terminal) |
+
+`dispatched` and `acknowledged` remain readable for rows written before chunk 6 but
+nothing writes them. Resolving requires an after photo (`after_photo_url` or the
+`after_photo_key` argument) - otherwise `AfterPhotoRequired`. Every accepted change
+appends one `status_changed` event; a no-op writes nothing. `reopen_complaint` gives
+the reopened complaint a fresh window from the reopen time and clears the warning and
+escalation stamps, so it cannot be born already breached.
+
+Run the scheduler:
+
+```bash
+docker compose up -d beat                # one replica only
+```
+
 ## Tests
 
 ```bash

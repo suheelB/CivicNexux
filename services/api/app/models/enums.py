@@ -49,10 +49,16 @@ class ComplaintStatus(StrEnum):
 
     SUBMITTED = "submitted"
     AI_VERIFIED = "ai_verified"
+    # Chunk 6 chain: forwarded -> in_progress -> resolved -> reopened.
+    FORWARDED = "forwarded"
+    # ``dispatched`` and ``acknowledged`` were in the chunk-2 vocabulary. Nothing
+    # writes them any more (dispatch sets ``forwarded``), but rows and CHECK
+    # constraints may still hold them, so they stay and remain readable.
     DISPATCHED = "dispatched"
     ACKNOWLEDGED = "acknowledged"
     IN_PROGRESS = "in_progress"
     RESOLVED = "resolved"
+    REOPENED = "reopened"
     CLOSED = "closed"
     DUPLICATE = "duplicate"
     REJECTED = "rejected"
@@ -92,6 +98,14 @@ class EventType(StrEnum):
     AI_ANALYZED = "ai_analyzed"
     # The AI service timed out or was down; medium severity and manual review.
     AI_FALLBACK = "ai_fallback"
+    # Chunk 6: a department and officer were chosen by the routing table.
+    ROUTED = "routed"
+    # Every configured channel refused the message; the beat retries later.
+    DISPATCH_FAILED = "dispatch_failed"
+    # An SLA deadline is 75% used up; the officer was warned.
+    SLA_WARNING = "sla_warning"
+    # An SLA deadline passed; the supervisor was notified.
+    SLA_BREACHED = "sla_breached"
 
 
 class DispatchChannel(StrEnum):
@@ -107,3 +121,14 @@ class DispatchStatus(StrEnum):
     PENDING = "pending"
     SENT = "sent"
     FAILED = "failed"
+
+
+class DispatchPurpose(StrEnum):
+    """Why a message was sent, so one log table covers all outbound mail.
+
+    The complaint itself is ``dispatch``; the SLA clock produces the other two.
+    """
+
+    DISPATCH = "dispatch"
+    SLA_WARNING = "sla_warning"
+    SLA_ESCALATION = "sla_escalation"

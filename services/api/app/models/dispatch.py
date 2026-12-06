@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TimestampMixin
 from app.db.types import enum_column
-from app.models.enums import DispatchChannel, DispatchStatus
+from app.models.enums import DispatchChannel, DispatchPurpose, DispatchStatus
 
 
 class DispatchLog(Base, TimestampMixin):
@@ -22,8 +22,12 @@ class DispatchLog(Base, TimestampMixin):
         complaint_id: Complaint that was sent.
         department_id: Recipient department.
         channel: Email or WhatsApp.
+        purpose: Why the message went out: the complaint itself, an SLA warning or
+            an SLA escalation. One table keeps every outbound message auditable.
         status: Pending, sent or failed.
-        attempt: 1-based attempt number for this complaint and channel.
+        attempt: 1-based attempt number for this complaint, purpose and channel.
+        next_attempt_at: When the beat should retry a failed attempt; ``NULL`` once
+            it succeeded or when the attempts are spent.
         recipient: The address that was used. Department contact, not citizen PII.
         provider_message_id: Identifier returned by the sending provider.
         error: Failure description, when ``status`` is ``failed``.
@@ -46,6 +50,11 @@ class DispatchLog(Base, TimestampMixin):
     channel: Mapped[DispatchChannel] = mapped_column(
         enum_column(DispatchChannel, "dispatch_channel"), nullable=False
     )
+    purpose: Mapped[DispatchPurpose] = mapped_column(
+        enum_column(DispatchPurpose, "dispatch_purpose"),
+        nullable=False,
+        server_default=DispatchPurpose.DISPATCH.value,
+    )
     status: Mapped[DispatchStatus] = mapped_column(
         enum_column(DispatchStatus, "dispatch_status"),
         nullable=False,
@@ -56,6 +65,9 @@ class DispatchLog(Base, TimestampMixin):
     provider_message_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    next_attempt_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
 
     def __repr__(self) -> str:
         """Return a debugging representation."""

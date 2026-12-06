@@ -34,7 +34,14 @@ class SlaRule(Base, TimestampMixin):
     __tablename__ = "sla_rules"
     __table_args__ = (
         CheckConstraint("hours BETWEEN 1 AND 8760", name="hours_range"),
-        UniqueConstraint("category", "severity", name="uq_sla_rules_category_severity"),
+        # NULLs compare equal, so a second catch-all rule for one severity is
+        # refused instead of silently losing to whichever row has the lower id.
+        UniqueConstraint(
+            "category",
+            "severity",
+            name="uq_sla_rules_category_severity",
+            postgresql_nulls_not_distinct=True,
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

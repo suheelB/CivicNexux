@@ -21,6 +21,7 @@ EXPECTED_CHAIN = [
     "0004_auth_schema",
     "0005_complaint_submission",
     "0006_ai_analysis",
+    "0007_routing_dispatch_sla",
 ]
 
 
@@ -50,5 +51,5 @@ def test_postgis_is_the_base_revision() -> None:
     assert oldest.revision == "0001_enable_postgis"
 
 
-def test_head_is_the_ai_analysis_schema() -> None:
-    assert _scripts().get_current_head() == "0006_ai_analysis"
+def test_head_is_the_routing_and_sla_schema() -> None:
+    assert _scripts().get_current_head() == "0007_routing_dispatch_sla"

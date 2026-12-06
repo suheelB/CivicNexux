@@ -28,6 +28,11 @@ from app.ai.analysis import analyse_complaint
 from app.complaints.storage import S3MediaStorage
 from app.core.config import get_settings
 from app.db.session import create_session_factory, get_engine
+from app.dispatch.channels import channels_from_settings
+from app.dispatch.service import dispatch_complaint as dispatch_complaint_service
+from app.dispatch.service import retry_due_dispatches
+from app.models.complaint import Complaint
+from app.sla.service import run_sla_sweep
 from app.worker.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
@@ -69,8 +74,88 @@ def analyze_complaint(self: Any, complaint_id: int) -> dict[str, Any]:
         countdown = RETRY_BACKOFF_SECONDS * (int(self.request.retries) + 1)
         raise self.retry(countdown=countdown)
 
+    # A verified complaint is dispatched straight away. A broker hiccup here must
+    # not fail the analysis: the complaint keeps its severity, and the beat's retry
+    # scan plus the demo scripts can dispatch it later.
+    if outcome.result == "analysed" and settings.auto_dispatch_after_analysis:
+        try:
+            celery_app.send_task("app.worker.tasks.dispatch_complaint", args=[complaint_id])
+        except Exception as exc:  # noqa: BLE001 - the queue is best effort
+            logger.warning(
+                "could not queue dispatch for complaint %s: %s",
+                complaint_id,
+                type(exc).__name__,
+            )
+
     return {
         "complaint_id": complaint_id,
         "result": outcome.result,
         "detail": outcome.detail,
+    }
+
+
+@celery_app.task(name="app.worker.tasks.dispatch_complaint")
+def dispatch_complaint(complaint_id: int) -> dict[str, Any]:
+    """Route one complaint to its department and send the bilingual message.
+
+    Failures are recorded on the complaint (event plus failed ``dispatch_log`` rows
+    with ``next_attempt_at``), so this task returns instead of retrying itself; the
+    periodic scan owns the backoff.
+
+    Args:
+        complaint_id: Database id of the complaint to dispatch.
+
+    Returns:
+        dict: ``{complaint_id, result, department_id, sla_due_at}``.
+    """
+    settings = get_settings()
+    session_factory = create_session_factory(get_engine())
+    with session_factory() as session:
+        complaint = session.get(Complaint, complaint_id)
+        if complaint is None:
+            return {"complaint_id": complaint_id, "result": "missing"}
+        outcome = dispatch_complaint_service(
+            session, settings, complaint, channels_from_settings(settings)
+        )
+    return {
+        "complaint_id": complaint_id,
+        "result": outcome.reason,
+        "department_id": outcome.department_id,
+        "sla_due_at": outcome.sla_due_at.isoformat() if outcome.sla_due_at else None,
+    }
+
+
+@celery_app.task(name="app.worker.tasks.retry_failed_dispatches")
+def retry_failed_dispatches() -> dict[str, Any]:
+    """Retry every dispatch whose backoff has elapsed (beat, every 15 minutes).
+
+    Returns:
+        dict: How many complaints were retried and how many then went out.
+    """
+    settings = get_settings()
+    session_factory = create_session_factory(get_engine())
+    with session_factory() as session:
+        outcomes = retry_due_dispatches(session, settings, lambda: channels_from_settings(settings))
+    return {
+        "retried": len(outcomes),
+        "sent": sum(1 for outcome in outcomes if outcome.dispatched),
+    }
+
+
+@celery_app.task(name="app.worker.tasks.sla_sweep")
+def sla_sweep() -> dict[str, Any]:
+    """Warn at 75% of an SLA window and escalate breaches (beat, every 15 minutes).
+
+    Returns:
+        dict: Checked, warned, escalated and failed counts.
+    """
+    settings = get_settings()
+    session_factory = create_session_factory(get_engine())
+    with session_factory() as session:
+        result = run_sla_sweep(session, settings, channels_from_settings(settings))
+    return {
+        "checked": result.checked,
+        "warned": result.warnings,
+        "escalated": result.escalations,
+        "failed": result.failures,
     }

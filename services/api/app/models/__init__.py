@@ -14,6 +14,7 @@ from app.models.enums import (
     ComplaintCategory,
     ComplaintStatus,
     DispatchChannel,
+    DispatchPurpose,
     DispatchStatus,
     EventType,
     PoiKind,
@@ -23,6 +24,7 @@ from app.models.enums import (
 from app.models.event import Event
 from app.models.officer import Officer
 from app.models.poi import Poi
+from app.models.routing import RoutingRule
 from app.models.sla import SeverityOverride, SlaRule
 from app.models.user import User
 from app.models.ward import Ward
@@ -35,6 +37,7 @@ __all__ = [
     "Department",
     "DispatchChannel",
     "DispatchLog",
+    "DispatchPurpose",
     "DispatchStatus",
     "Event",
     "EventType",
@@ -43,6 +46,7 @@ __all__ = [
     "Poi",
     "PoiKind",
     "RefreshToken",
+    "RoutingRule",
     "Severity",
     "SeverityOverride",
     "SlaRule",

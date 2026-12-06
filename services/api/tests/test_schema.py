@@ -23,6 +23,7 @@ EXPECTED_TABLES = {
     "refresh_tokens",
     "consents",
     "pois",
+    "routing_rules",
 }
 
 
@@ -277,8 +278,40 @@ def test_event_types_include_the_ai_outcomes(db_session: Session) -> None:
         {"name": "ck_events_event_type"},
     ).scalar_one()
 
-    for value in ("created", "ai_analyzed", "ai_fallback"):
+    for value in (
+        "created",
+        "ai_analyzed",
+        "ai_fallback",
+        "routed",
+        "dispatch_failed",
+        "sla_warning",
+        "sla_breached",
+    ):
         assert value in definition
+
+
+def test_status_constraint_accepts_forwarded_and_reopened(db_session: Session) -> None:
+    definition: str = db_session.execute(
+        text("SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = :name"),
+        {"name": "ck_complaints_complaint_status"},
+    ).scalar_one()
+
+    for value in ("submitted", "forwarded", "in_progress", "resolved", "reopened"):
+        assert value in definition
+
+
+def test_routing_rules_treat_null_wards_as_duplicates(db_session: Session) -> None:
+    """``NULLS NOT DISTINCT``: two catch-all rules for one category cannot coexist."""
+    department_id: int = db_session.execute(
+        text("SELECT id FROM departments WHERE code = 'roads'")
+    ).scalar_one()
+    insert = text(
+        "INSERT INTO routing_rules (category, department_id) VALUES ('other', :department_id)"
+    )
+    db_session.execute(insert, {"department_id": department_id})
+    with pytest.raises(IntegrityError):
+        db_session.execute(insert, {"department_id": department_id})
+        db_session.flush()
 
 
 def test_photo_urls_default_to_an_empty_array(db_session: Session) -> None:

@@ -94,6 +94,44 @@ class Settings(BaseSettings):
     llm_model: str = "gpt-4o-mini"
     llm_timeout_seconds: float = 8.0
 
+    # --- Routing, dispatch and SLA (chunk 6) ------------------------------
+    # Email leaves through SMTP when ``smtp_host`` is set; otherwise the console
+    # channel logs one line per message and counts as delivered, which is what dev
+    # and the tests use. Nothing is ever sent to a citizen's inbox.
+    email_provider: str = "console"  # console | smtp
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = "complaints@davanagerecity.example"
+    smtp_use_tls: bool = True
+    smtp_timeout_seconds: float = 10.0
+
+    # WhatsApp has no contracted provider yet, so dev and CI use the mock channel.
+    # ``http`` posts the bilingual message as JSON to ``whatsapp_api_url``.
+    whatsapp_provider: str = "mock"  # mock | http
+    whatsapp_api_url: str = ""
+    whatsapp_api_token: str = ""
+    whatsapp_timeout_seconds: float = 10.0
+
+    # Retry policy for a failed send: 60 s, 120 s, 240 s, ... capped at an hour.
+    dispatch_max_attempts: int = 5
+    dispatch_backoff_base_seconds: int = 60
+    dispatch_backoff_cap_seconds: int = 3600
+    # Queue the dispatch as soon as the AI pass stores its verdict.
+    auto_dispatch_after_analysis: bool = True
+
+    # SLA defaults, used when no ``sla_rules`` row matches. They mirror the seeded
+    # rows: Critical 24 h, High 72 h, Medium 7 d, Low 14 d.
+    sla_hours_critical: int = 24
+    sla_hours_high: int = 72
+    sla_hours_medium: int = 168
+    sla_hours_low: int = 336
+    # Warn when this fraction of the window has elapsed (0.75 = 75%).
+    sla_warning_fraction: float = 0.75
+    # Celery beat cadence for the SLA sweep and the dispatch retry scan.
+    sla_sweep_interval_minutes: int = 15
+
     # --- Complaints -------------------------------------------------------
     # Uploads: 1-3 photos per complaint, 8 MB each before processing, stored at
     # most 1600 px on the long edge as a quality-82 JPEG.
