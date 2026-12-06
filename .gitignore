@@ -41,11 +41,14 @@ apps/mobile/lib/l10n/app_localizations_*.dart
 tools/
 
 # Containers / volumes
-# infra/data holds both a mounted volume target and the committed 3-ward
-# placeholder that the tests and the ward loader read.
+# infra/data holds both a mounted volume target and the committed sample data
+# (3-ward placeholder and sample POIs) that the tests and the loaders read.
+# Every committed sample needs its own allowlist line below, or `git add` skips
+# it silently and CI fails on a file that exists only on the developer's disk.
 infra/data/*
 !infra/data/README.md
 !infra/data/davanagere_wards.geojson
+!infra/data/davanagere_pois.geojson
 
 # OS / editors
 .DS_Store

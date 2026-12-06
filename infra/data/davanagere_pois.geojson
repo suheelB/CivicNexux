@@ -1,0 +1,57 @@
+{
+  "type": "FeatureCollection",
+  "name": "davanagere_pois_sample",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "school",
+        "name_en": "Govt. Primary School, Gandhi Nagar (sample)",
+        "name_kn": "ಸರ್ಕಾರಿ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಗಾಂಧಿ ನಗರ (ಮಾದರಿ)",
+        "sample": true
+      },
+      "geometry": { "type": "Point", "coordinates": [75.9185, 14.461] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "school",
+        "name_en": "Vidyanagar High School (sample)",
+        "name_kn": "ವಿದ್ಯಾನಗರ ಪ್ರೌಢ ಶಾಲೆ (ಮಾದರಿ)",
+        "sample": true
+      },
+      "geometry": { "type": "Point", "coordinates": [75.932, 14.463] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "hospital",
+        "name_en": "District Hospital (sample)",
+        "name_kn": "ಜಿಲ್ಲಾ ಆಸ್ಪತ್ರೆ (ಮಾದರಿ)",
+        "sample": true
+      },
+      "geometry": { "type": "Point", "coordinates": [75.93, 14.4595] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "hospital",
+        "name_en": "Urban Health Centre (sample)",
+        "name_kn": "ನಗರ ಆರೋಗ್ಯ ಕೇಂದ್ರ (ಮಾದರಿ)",
+        "sample": true
+      },
+      "geometry": { "type": "Point", "coordinates": [75.923, 14.466] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "market",
+        "name_en": "PJ Extension Market (sample)",
+        "name_kn": "ಪಿ.ಜೆ. ಎಕ್ಸ್‌ಟೆನ್ಷನ್ ಸಂತೆ (ಮಾದರಿ)",
+        "sample": true
+      },
+      "geometry": { "type": "Point", "coordinates": [75.92, 14.47] }
+    }
+  ]
+}
