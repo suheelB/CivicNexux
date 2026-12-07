@@ -7,5 +7,92 @@
   "languageToggle": "ಕನ್ನಡ",
   "languageToggleTooltip": "Switch to Kannada",
   "english": "English",
-  "kannada": "Kannada"
+  "kannada": "Kannada",
+
+  "continueLabel": "Continue",
+  "cancelLabel": "Cancel",
+  "retryLabel": "Try again",
+  "loading": "Please wait…",
+
+  "languageTitle": "Choose your language",
+  "languageSubtitle": "You can change this any time in Settings.",
+  "languageNameKannada": "ಕನ್ನಡ",
+  "languageNameEnglish": "English",
+
+  "consentTitle": "Before you start",
+  "consentIntro": "Civic Nexus sends your civic complaints to Davanagere City Corporation. This is how we use your information.",
+  "consentPointLocation": "We store the photo and your GPS location only. Other photo details (EXIF) are removed.",
+  "consentPointPhotos": "Your complaint and photos go to the officer responsible for that ward.",
+  "consentPointPhone": "Your mobile number is kept encrypted. We never log or publish it.",
+  "consentPointDelete": "You can delete your personal data at any time from Settings, under India's DPDP Act.",
+  "consentCheckbox": "I have read and agree to the notice above.",
+  "consentAccept": "I agree and continue",
+  "consentWithdraw": "Leave",
+
+  "loginTitle": "Sign in with your phone",
+  "loginSubtitle": "We send a 6-digit code by SMS. There is no password to remember.",
+  "phoneFieldLabel": "Mobile number",
+  "phoneFieldHint": "10-digit number",
+  "sendCode": "Send code",
+  "phoneInvalid": "Enter a valid 10-digit mobile number.",
+
+  "otpTitle": "Enter the code",
+  "otpSentTo": "We sent a 6-digit code to {phone}.",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpFieldLabel": "6-digit code",
+  "verifyCode": "Verify and sign in",
+  "resendCode": "Send the code again",
+  "resendIn": "You can ask for a new code in {seconds} s.",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "changeNumber": "Change number",
+
+  "homeGreeting": "Namaskara",
+  "homeTitle": "Report a problem",
+  "homeSubtitle": "Take a photo of the problem. We send it to Davanagere City Corporation.",
+  "reportProblem": "Report a problem",
+  "reportComingSoon": "Photo reporting arrives in the next update.",
+  "categoriesTitle": "Common problems",
+  "categoryPothole": "Pothole",
+  "categoryGarbage": "Garbage",
+  "categoryDrainage": "Drainage / water logging",
+  "settingsButton": "Settings",
+
+  "settingsTitle": "Settings",
+  "settingsLanguageTitle": "Language",
+  "settingsLanguageSubtitle": "Changes the whole app immediately.",
+  "settingsAccountTitle": "Account",
+  "settingsSignedIn": "Signed in",
+  "settingsSignedOut": "Not signed in",
+  "settingsDeleteData": "Delete my data",
+  "settingsDeleteDataBody": "This erases your phone number and account details. Your past complaints stay on record without your identity.",
+  "settingsDeleteConfirm": "Delete",
+  "settingsDeleteDone": "Your data was deleted.",
+  "settingsSignOut": "Sign out",
+  "settingsAboutTitle": "About",
+  "appVersionLabel": "App version",
+  "consentVersionLabel": "Consent version",
+
+  "errorNetwork": "No internet connection. Check your network and try again.",
+  "errorTimeout": "The server took too long. Try again.",
+  "errorServer": "The server had a problem. Try again later.",
+  "errorUnauthorized": "Your session ended. Sign in again.",
+  "errorRateLimited": "Too many tries. Wait a few minutes and try again.",
+  "errorOtpInvalid": "That code is wrong or has expired.",
+  "errorOtpDelivery": "We could not send the SMS. Try again.",
+  "errorValidation": "Check the details you entered.",
+  "errorConsentRequired": "Please accept the privacy notice first.",
+  "errorForbidden": "You are not allowed to do that.",
+  "errorUnknown": "Something went wrong. Try again."
 }

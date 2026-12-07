@@ -7,5 +7,92 @@
   "languageToggle": "English",
   "languageToggleTooltip": "ಇಂಗ್ಲಿಷ್‌ಗೆ ಬದಲಿಸಿ",
   "english": "ಇಂಗ್ಲಿಷ್",
-  "kannada": "ಕನ್ನಡ"
+  "kannada": "ಕನ್ನಡ",
+
+  "continueLabel": "ಮುಂದುವರಿಸಿ",
+  "cancelLabel": "ರದ್ದುಮಾಡಿ",
+  "retryLabel": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  "loading": "ದಯವಿಟ್ಟು ಕಾಯಿರಿ…",
+
+  "languageTitle": "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "languageSubtitle": "ನೀವು ಇದನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು.",
+  "languageNameKannada": "ಕನ್ನಡ",
+  "languageNameEnglish": "English",
+
+  "consentTitle": "ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು",
+  "consentIntro": "ಸಿವಿಕ್ ನೆಕ್ಸಸ್ ನಿಮ್ಮ ನಾಗರಿಕ ದೂರುಗಳನ್ನು ದಾವಣಗೆರೆ ಮಹಾನಗರ ಪಾಲಿಕೆಗೆ ತಲುಪಿಸುತ್ತದೆ. ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ನಾವು ಹೇಗೆ ಬಳಸುತ್ತೇವೆ ಎಂಬುದು ಇಲ್ಲಿದೆ.",
+  "consentPointLocation": "ನಾವು ಫೋಟೋ ಮತ್ತು ನಿಮ್ಮ ಸ್ಥಳ (GPS) ಮಾತ್ರ ಸಂಗ್ರಹಿಸುತ್ತೇವೆ. ಫೋಟೋದ ಇತರ ಮಾಹಿತಿ (EXIF) ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.",
+  "consentPointPhotos": "ನಿಮ್ಮ ದೂರು ಮತ್ತು ಫೋಟೋಗಳು ಆ ವಾರ್ಡ್‌ನ ಜವಾಬ್ದಾರಿ ಅಧಿಕಾರಿಗೆ ತಲುಪುತ್ತವೆ.",
+  "consentPointPhone": "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿ ಇಡಲಾಗುತ್ತದೆ. ಅದನ್ನು ಎಂದಿಗೂ ದಾಖಲಿಸುವುದಿಲ್ಲ ಅಥವಾ ಪ್ರಕಟಿಸುವುದಿಲ್ಲ.",
+  "consentPointDelete": "ಭಾರತದ DPDP ಕಾಯ್ದೆಯಂತೆ, ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿಯನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಅಳಿಸಬಹುದು.",
+  "consentCheckbox": "ಮೇಲಿನ ಸೂಚನೆಯನ್ನು ಓದಿ ಒಪ್ಪುತ್ತೇನೆ.",
+  "consentAccept": "ಒಪ್ಪುತ್ತೇನೆ, ಮುಂದುವರಿಸಿ",
+  "consentWithdraw": "ಹೊರಗೆ ಹೋಗಿ",
+
+  "loginTitle": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಒಳಗೆ ಬನ್ನಿ",
+  "loginSubtitle": "ನಾವು SMS ಮೂಲಕ 6 ಅಂಕಿಗಳ ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ. ಪಾಸ್‌ವರ್ಡ್ ನೆನಪಿಟ್ಟುಕೊಳ್ಳಬೇಕಿಲ್ಲ.",
+  "phoneFieldLabel": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+  "phoneFieldHint": "10 ಅಂಕಿಗಳ ಸಂಖ್ಯೆ",
+  "sendCode": "ಕೋಡ್ ಕಳುಹಿಸಿ",
+  "phoneInvalid": "ಸರಿಯಾದ 10 ಅಂಕಿಗಳ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಹಾಕಿ.",
+
+  "otpTitle": "ಕೋಡ್ ನಮೂದಿಸಿ",
+  "otpSentTo": "{phone} ಸಂಖ್ಯೆಗೆ ನಾವು 6 ಅಂಕಿಗಳ ಕೋಡ್ ಕಳುಹಿಸಿದ್ದೇವೆ.",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpFieldLabel": "6 ಅಂಕಿಗಳ ಕೋಡ್",
+  "verifyCode": "ಪರಿಶೀಲಿಸಿ ಒಳಗೆ ಬನ್ನಿ",
+  "resendCode": "ಕೋಡ್ ಮತ್ತೆ ಕಳುಹಿಸಿ",
+  "resendIn": "{seconds} ಸೆಕೆಂಡ್‌ಗಳ ನಂತರ ಹೊಸ ಕೋಡ್ ಕೇಳಬಹುದು.",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "changeNumber": "ಸಂಖ್ಯೆ ಬದಲಿಸಿ",
+
+  "homeGreeting": "ನಮಸ್ಕಾರ",
+  "homeTitle": "ಸಮಸ್ಯೆ ತಿಳಿಸಿ",
+  "homeSubtitle": "ಸಮಸ್ಯೆಯ ಫೋಟೋ ತೆಗೆಯಿರಿ. ಅದನ್ನು ದಾವಣಗೆರೆ ಮಹಾನಗರ ಪಾಲಿಕೆಗೆ ಕಳುಹಿಸುತ್ತೇವೆ.",
+  "reportProblem": "ಸಮಸ್ಯೆ ತಿಳಿಸಿ",
+  "reportComingSoon": "ಫೋಟೋ ಮೂಲಕ ದೂರು ಮುಂದಿನ ನವೀಕರಣದಲ್ಲಿ ಬರುತ್ತದೆ.",
+  "categoriesTitle": "ಸಾಮಾನ್ಯ ಸಮಸ್ಯೆಗಳು",
+  "categoryPothole": "ಗುಂಡಿ",
+  "categoryGarbage": "ಕಸ",
+  "categoryDrainage": "ಚರಂಡಿ / ನೀರು ನಿಲ್ಲುವುದು",
+  "settingsButton": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+
+  "settingsTitle": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+  "settingsLanguageTitle": "ಭಾಷೆ",
+  "settingsLanguageSubtitle": "ಇಡೀ ಆ್ಯಪ್ ತಕ್ಷಣ ಬದಲಾಗುತ್ತದೆ.",
+  "settingsAccountTitle": "ಖಾತೆ",
+  "settingsSignedIn": "ಒಳಗೆ ಬಂದಿದ್ದೀರಿ",
+  "settingsSignedOut": "ಒಳಗೆ ಬಂದಿಲ್ಲ",
+  "settingsDeleteData": "ನನ್ನ ಮಾಹಿತಿ ಅಳಿಸಿ",
+  "settingsDeleteDataBody": "ಇದು ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಖಾತೆ ವಿವರಗಳನ್ನು ಅಳಿಸುತ್ತದೆ. ಹಿಂದಿನ ದೂರುಗಳು ನಿಮ್ಮ ಗುರುತು ಇಲ್ಲದೆ ಉಳಿಯುತ್ತವೆ.",
+  "settingsDeleteConfirm": "ಅಳಿಸಿ",
+  "settingsDeleteDone": "ನಿಮ್ಮ ಮಾಹಿತಿ ಅಳಿಸಲಾಗಿದೆ.",
+  "settingsSignOut": "ಹೊರಗೆ ಹೋಗಿ",
+  "settingsAboutTitle": "ಆ್ಯಪ್ ಬಗ್ಗೆ",
+  "appVersionLabel": "ಆ್ಯಪ್ ಆವೃತ್ತಿ",
+  "consentVersionLabel": "ಒಪ್ಪಿಗೆ ಆವೃತ್ತಿ",
+
+  "errorNetwork": "ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಇಲ್ಲ. ನೆಟ್‌ವರ್ಕ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "errorTimeout": "ಸರ್ವರ್ ತಡವಾಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "errorServer": "ಸರ್ವರ್‌ನಲ್ಲಿ ಸಮಸ್ಯೆ ಉಂಟಾಗಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.",
+  "errorUnauthorized": "ನಿಮ್ಮ ಸೆಷನ್ ಮುಗಿದಿದೆ. ಮತ್ತೆ ಒಳಗೆ ಬನ್ನಿ.",
+  "errorRateLimited": "ತುಂಬಾ ಬಾರಿ ಪ್ರಯತ್ನಿಸಿದ್ದೀರಿ. ಕೆಲವು ನಿಮಿಷ ಕಾದು ಪ್ರಯತ್ನಿಸಿ.",
+  "errorOtpInvalid": "ಕೋಡ್ ತಪ್ಪಾಗಿದೆ ಅಥವಾ ಅದರ ಅವಧಿ ಮುಗಿದಿದೆ.",
+  "errorOtpDelivery": "SMS ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "errorValidation": "ನೀವು ನಮೂದಿಸಿದ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "errorConsentRequired": "ಮೊದಲು ಗೋಪ್ಯತೆ ಸೂಚನೆಗೆ ಒಪ್ಪಿಗೆ ಕೊಡಿ.",
+  "errorForbidden": "ಇದನ್ನು ಮಾಡಲು ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ.",
+  "errorUnknown": "ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
 }

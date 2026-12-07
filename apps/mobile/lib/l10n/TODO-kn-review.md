@@ -10,6 +10,8 @@ list. Remove entries once reviewed and approved.
 | `tagline` | ದಾವಣಗೆರೆ, ಕರ್ನಾಟಕಕ್ಕಾಗಿ ನಾಗರಿಕ ದೂರುಗಳು | `apps/mobile/lib/l10n/app_kn.arb` | Wording review |
 | `scopeNote` | ದಾವಣಗೆರೆ ಮಹಾನಗರ ಪಾಲಿಕೆ · 45 ವಾರ್ಡ್‌ಗಳು | `apps/mobile/lib/l10n/app_kn.arb`, `apps/admin/src/i18n/messages.ts` | Confirm official corporation name and ward abbreviation |
 | `signInPending` | ಪ್ರವೇಶ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ಅಧಿಕಾರಿ API ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಬರುತ್ತದೆ. | `apps/admin/src/i18n/messages.ts` | Temporary placeholder copy |
+| chunk 8 UI strings | see `app_kn.arb` | `apps/mobile/lib/l10n/app_kn.arb` | Consent notice, OTP screens, home, settings and API error messages added in chunk 8; all need a native pass |
+| `errorOtpDelivery` | SMS ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | `apps/mobile/lib/l10n/app_kn.arb` | Confirm SMS terminology used by the corporation |
 
 Reviewer checklist:
 
