@@ -130,6 +130,39 @@ class _HomePageState extends ConsumerState<HomePage> {
               ],
             ),
             const SizedBox(height: 24),
+            // Chunk 10 tracking entry points: own complaints, the nearby map, the
+            // public ward report card and the update inbox.
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                _Shortcut(
+                  key: const Key('home_my_complaints'),
+                  icon: Icons.receipt_long_outlined,
+                  label: l10n.homeMyComplaints,
+                  onTap: () => context.push('/complaints'),
+                ),
+                _Shortcut(
+                  key: const Key('home_nearby'),
+                  icon: Icons.map_outlined,
+                  label: l10n.homeNearby,
+                  onTap: () => context.push('/nearby'),
+                ),
+                _Shortcut(
+                  key: const Key('home_wards'),
+                  icon: Icons.assessment_outlined,
+                  label: l10n.homeWards,
+                  onTap: () => context.push('/wards'),
+                ),
+                _Shortcut(
+                  key: const Key('home_updates'),
+                  icon: Icons.notifications_none,
+                  label: l10n.homeUpdates,
+                  onTap: () => context.push('/updates'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
             Chip(
               avatar: Icon(
                 Icons.place_outlined,
@@ -141,6 +174,29 @@ class _HomePageState extends ConsumerState<HomePage> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A small labelled action that opens one of the tracking screens.
+class _Shortcut extends StatelessWidget {
+  const _Shortcut({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      avatar: Icon(icon, size: 18),
+      label: Text(label),
+      onPressed: onTap,
     );
   }
 }

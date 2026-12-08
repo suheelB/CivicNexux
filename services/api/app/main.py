@@ -10,7 +10,15 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import admin, auth, complaint_status, complaints, health, notifications
+from app.api.routes import (
+    admin,
+    auth,
+    community,
+    complaint_status,
+    complaints,
+    health,
+    notifications,
+)
 from app.auth.providers import OtpProvider, build_otp_provider
 from app.complaints.queue import AnalysisQueue, CeleryAnalysisQueue
 from app.complaints.storage import MediaStorage, S3MediaStorage
@@ -78,8 +86,10 @@ def create_app(
     application.include_router(admin.router)
     application.include_router(complaint_status.router)
     application.include_router(complaints.router)
+    application.include_router(community.router)
     application.include_router(notifications.router)
     application.include_router(complaints.public_router)
+    application.include_router(community.wards_router)
     return application
 
 

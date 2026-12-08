@@ -23,6 +23,7 @@ EXPECTED_CHAIN = [
     "0006_ai_analysis",
     "0007_routing_dispatch_sla",
     "0008_citizen_notifications",
+    "0009_community_upvotes",
 ]
 
 
@@ -52,5 +53,5 @@ def test_postgis_is_the_base_revision() -> None:
     assert oldest.revision == "0001_enable_postgis"
 
 
-def test_head_is_the_notification_schema() -> None:
-    assert _scripts().get_current_head() == "0008_citizen_notifications"
+def test_head_is_the_community_schema() -> None:
+    assert _scripts().get_current_head() == "0009_community_upvotes"

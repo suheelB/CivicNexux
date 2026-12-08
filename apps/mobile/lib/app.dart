@@ -1,3 +1,4 @@
+import 'package:civic_nexus/core/community/deep_link.dart';
 import 'package:civic_nexus/core/locale/locale_controller.dart';
 import 'package:civic_nexus/core/router/app_router.dart';
 import 'package:civic_nexus/core/theme/app_theme.dart';
@@ -19,6 +20,16 @@ class CivicNexusApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final Locale locale = ref.watch(localeControllerProvider);
     final GoRouter router = ref.watch(appRouterProvider);
+
+    // A push notification (or a row in the update inbox) sets a path here; the
+    // router opens it and the slot is cleared so the screen does not reopen.
+    ref.listen<String?>(pendingDeepLinkProvider, (String? _, String? link) {
+      if (link == null) {
+        return;
+      }
+      ref.read(pendingDeepLinkProvider.notifier).state = null;
+      router.push(link);
+    });
 
     return MaterialApp.router(
       routerConfig: router,

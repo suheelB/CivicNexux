@@ -19,6 +19,7 @@ department seed and the ward GeoJSON loader.
 | `dispatch_log` | Every delivery attempt to a department, kept per attempt |
 | `severity_overrides` | Officer corrections of the AI severity, kept for retraining |
 | `sla_rules` | Resolution deadline in hours per category and severity |
+| `upvotes` | One "I have this problem too" per citizen per complaint (chunk 10) |
 
 Indexes: GiST on `wards.geom` and `complaints.location`, btree on
 `complaints.status`, `complaints.ward_id`, `complaints.created_at` (plus the
@@ -435,6 +436,22 @@ citizen's back: a milestone is not a legal document.
 
 Migration `0008_citizen_notifications` adds `device_tokens`, `notifications` and
 `notification_deliveries`.
+
+## Tracking and community (chunk 10)
+
+| Endpoint | Who | What |
+| --- | --- | --- |
+| `GET /complaints/{id}/timeline` | owner or staff | the complaint plus every `events` row, oldest first, with signed before photos and the after photo |
+| `POST /complaints/{id}/upvote` | citizen | "I have this problem too"; 200 with `counted: false` when repeated, 409 `own_complaint`, 409 `complaint_not_open`, 429 with `Retry-After` past `UPVOTE_MAX_PER_HOUR` (default 10) |
+| `POST /complaints/{id}/reopen` | owner | `{"reason": "..."}` on a `resolved` complaint; goes through the status machine, so the SLA clock restarts and the citizen is notified |
+| `GET /public/wards` | anonymous | per ward: `open_count`, `resolved_count`, `avg_resolution_hours` (mean hours from report to the `resolved` event) |
+| `GET /public/complaints?near_lat=&near_lon=&radius_m=&open_only=` | anonymous | the nearby open-issues map, using `ST_DWithin` on the geography column |
+
+The timeline is a read of `events`, never a second copy: what the app shows is what
+the audit holds. An upvote writes one `upvotes` row and increments
+`complaints.affected_count`; repeating it changes nothing. `near_lat`, `near_lon`
+and `radius_m` are all-or-nothing (422 `invalid_near` otherwise), so a typo cannot
+silently return the whole city.
 
 ## Tests
 

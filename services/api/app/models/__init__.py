@@ -31,6 +31,7 @@ from app.models.officer import Officer
 from app.models.poi import Poi
 from app.models.routing import RoutingRule
 from app.models.sla import SeverityOverride, SlaRule
+from app.models.upvote import Upvote
 from app.models.user import User
 from app.models.ward import Ward
 
@@ -61,6 +62,7 @@ __all__ = [
     "Severity",
     "SeverityOverride",
     "SlaRule",
+    "Upvote",
     "User",
     "UserRole",
     "Ward",

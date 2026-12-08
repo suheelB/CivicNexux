@@ -103,6 +103,19 @@ class ComplaintWithPosition:
     longitude: float
 
 
+#: Statuses that still need work; everything else is a terminal outcome.
+OPEN_STATUSES: frozenset[ComplaintStatus] = frozenset(
+    {
+        ComplaintStatus.SUBMITTED,
+        ComplaintStatus.AI_VERIFIED,
+        ComplaintStatus.FORWARDED,
+        ComplaintStatus.DISPATCHED,
+        ComplaintStatus.ACKNOWLEDGED,
+        ComplaintStatus.IN_PROGRESS,
+        ComplaintStatus.REOPENED,
+    }
+)
+
 # The geography column is stored as a point; ST_Y/ST_X need the geometry form.
 _LATITUDE = func.ST_Y(cast(Complaint.location, Geometry))
 _LONGITUDE = func.ST_X(cast(Complaint.location, Geometry))
@@ -386,6 +399,10 @@ def list_public(
     offset: int,
     ward_code: str | None = None,
     category: ComplaintCategory | None = None,
+    near_latitude: float | None = None,
+    near_longitude: float | None = None,
+    radius_m: float | None = None,
+    open_only: bool = False,
 ) -> list[ComplaintWithPosition]:
     """Return complaints for the anonymous public map.
 
@@ -398,6 +415,10 @@ def list_public(
         offset: Rows to skip.
         ward_code: Optional ``wards.code`` filter, for example ``W07``.
         category: Optional category filter.
+        near_latitude: Centre latitude for the "near me" map; needs the other two.
+        near_longitude: Centre longitude for the "near me" map.
+        radius_m: Radius in metres around that centre.
+        open_only: Keep only complaints that still need work.
 
     Returns:
         list[ComplaintWithPosition]: Newest complaints first.
@@ -413,6 +434,11 @@ def list_public(
         statement = statement.where(Complaint.category == category)
     if ward_code is not None:
         statement = statement.join(Ward, Ward.id == Complaint.ward_id).where(Ward.code == ward_code)
+    if open_only:
+        statement = statement.where(Complaint.status.in_(OPEN_STATUSES))
+    if near_latitude is not None and near_longitude is not None and radius_m is not None:
+        centre = func.ST_GeogFromText(f"SRID=4326;POINT({near_longitude!r} {near_latitude!r})")
+        statement = statement.where(func.ST_DWithin(Complaint.location, centre, radius_m))
 
     return _with_position(list(session.execute(statement).all()))
 

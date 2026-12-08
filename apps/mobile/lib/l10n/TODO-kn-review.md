@@ -13,6 +13,7 @@ list. Remove entries once reviewed and approved.
 | chunk 8 UI strings | see `app_kn.arb` | `apps/mobile/lib/l10n/app_kn.arb` | Consent notice, OTP screens, home, settings and API error messages added in chunk 8; all need a native pass |
 | `errorOtpDelivery` | SMS ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | `apps/mobile/lib/l10n/app_kn.arb` | Confirm SMS terminology used by the corporation |
 | chunk 9 report flow | see `app_kn.arb` | `apps/mobile/lib/l10n/app_kn.arb` | Category names, camera/GPS/permission messages, queue and AI-suggestion copy added in chunk 9 |
+| chunk 10 tracking | see `app_kn.arb` | `apps/mobile/lib/l10n/app_kn.arb` | Complaint status and timeline event labels, upvote/reopen copy, nearby map, ward report card and update inbox added in chunk 10 |
 
 Reviewer checklist:
 

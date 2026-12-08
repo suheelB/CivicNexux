@@ -69,6 +69,37 @@ tiles off (`mapTilesEnabledProvider`) because widget tests have no network. The
 drift store itself is not exercised by `flutter test` (no sqlite3 on the Windows
 test host); the queue logic is tested through the in-memory store.
 
+## Tracking and community (chunk 10)
+
+| Route              | Screen                                                        |
+| ------------------ | ------------------------------------------------------------- |
+| `/complaints`      | "My complaints", newest first, status and affected count       |
+| `/complaints/:id`  | status, before/after photos and the timeline from the API       |
+| `/nearby`          | open issues within 1 km on a map, with "I have this problem too" |
+| `/wards`           | public ward report card: open/resolved counts, average fix time |
+| `/updates`         | notification inbox; a row opens the complaint it is about       |
+
+The timeline is drawn straight from `GET /complaints/{id}/timeline`, in the order
+the API returns it, so the app cannot show a step the audit does not hold. Reopen
+is offered only on a `resolved` complaint and requires a reason (3-500 characters),
+which the API stores in the status event.
+
+Upvotes are rate limited by the API; the screen shows the API's own message for a
+429 rather than inventing a second limit on the phone.
+
+### Deep links
+
+`lib/core/community/deep_link.dart` parses the three forms a notification can
+carry — `civicnexus://complaint/42`, `https://civicnexus.in/complaint/42` and
+`/complaints/42`, plus the FCM data payload — into the detail route. The manifest
+declares matching intent filters, and a link lands in `pendingDeepLinkProvider`,
+which the root widget pushes and clears. The update inbox uses the same path, so
+there is one navigation code path to test.
+
+Not wired yet: the app has no FCM SDK or `google-services.json`, so a notification
+*delivered by a push provider* cannot reach the process; the payload parser and the
+route it resolves to are in place for when that dependency is added.
+
 ## Requirements
 
 - Flutter **3.32 or newer** (generated localisations live in `lib/l10n`; the old

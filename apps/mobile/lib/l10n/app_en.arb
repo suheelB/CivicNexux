@@ -178,5 +178,101 @@
   "severityLow": "Low",
   "severityMedium": "Medium",
   "severityHigh": "High",
-  "severityCritical": "Critical"
+  "severityCritical": "Critical",
+
+  "homeMyComplaints": "My complaints",
+  "homeNearby": "Nearby problems",
+  "homeWards": "Ward report card",
+  "homeUpdates": "Updates",
+  "myComplaintsTitle": "My complaints",
+  "myComplaintsEmpty": "You have not reported anything yet.",
+  "myComplaintsError": "Could not load your complaints.",
+  "complaintDetailTitle": "Complaint #{id}",
+  "@complaintDetailTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "timelineTitle": "What happened",
+  "timelineWaiting": "No updates yet. Each step will appear here.",
+  "beforePhotoLabel": "Photo from the report",
+  "afterPhotoLabel": "After the fix",
+  "reopenButton": "Reopen this complaint",
+  "reopenTitle": "Why is it still a problem?",
+  "reopenHint": "For example: the pit is still open",
+  "reopenSubmit": "Reopen",
+  "reopenDone": "The complaint is open again.",
+  "reopenTooShort": "Please write at least a few words.",
+  "meTooButton": "I have this problem too",
+  "meTooDone": "Counted. Thank you.",
+  "meTooAlready": "You already supported this.",
+  "affectedCount": "{count} people reported this",
+  "@affectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nearbyTitle": "Nearby problems",
+  "nearbyEmpty": "No open problems near you.",
+  "nearbyFailed": "Could not load nearby problems.",
+  "nearbyLocationFailed": "We need your location to show nearby problems.",
+  "nearbyRadius": "Within 1 km",
+  "wardsTitle": "Ward report card",
+  "wardsIntro": "Open and resolved complaints in every ward, with the average time to fix.",
+  "wardsOpen": "{count} open",
+  "@wardsOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wardsResolved": "{count} resolved",
+  "@wardsResolved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wardsAvg": "Average fix time {hours} h",
+  "@wardsAvg": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "wardsNoAvg": "No fixes yet",
+  "updatesTitle": "Updates",
+  "updatesEmpty": "No updates yet.",
+  "updatesFailed": "Could not load your updates.",
+
+  "statusSubmitted": "Received",
+  "statusAiVerified": "Checked by AI",
+  "statusForwarded": "Sent to a department",
+  "statusDispatched": "Sent to a department",
+  "statusAcknowledged": "Acknowledged",
+  "statusInProgress": "Work started",
+  "statusResolved": "Resolved",
+  "statusReopened": "Reopened",
+  "statusClosed": "Closed",
+  "statusDuplicate": "Merged with another report",
+  "statusRejected": "Rejected",
+  "statusUnknown": "Status unknown",
+
+  "eventCreated": "Report received",
+  "eventAiAnalyzed": "Photo checked by AI",
+  "eventAiFallback": "Photo could not be checked by AI",
+  "eventStatusChanged": "Status updated",
+  "eventRouted": "Sent to a department",
+  "eventDispatched": "Sent to the department",
+  "eventDuplicateLinked": "Another report was merged",
+  "eventPhotoAdded": "A photo was added",
+  "eventSeverityOverridden": "Severity changed by an officer",
+  "eventOther": "Update"
 }

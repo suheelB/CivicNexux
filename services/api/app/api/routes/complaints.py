@@ -195,9 +195,45 @@ def public_complaints(
     offset: Annotated[int, Query(ge=0)] = 0,
     ward: Annotated[str | None, Query(max_length=8)] = None,
     category: ComplaintCategory | None = None,
+    near_lat: Annotated[
+        float | None, Query(ge=-90, le=90, description="Centre latitude for the near-me map.")
+    ] = None,
+    near_lon: Annotated[
+        float | None, Query(ge=-180, le=180, description="Centre longitude for the near-me map.")
+    ] = None,
+    radius_m: Annotated[
+        float | None, Query(gt=0, le=5000, description="Radius around that centre, metres.")
+    ] = None,
+    open_only: Annotated[
+        bool, Query(description="Keep only complaints that still need work.")
+    ] = False,
 ) -> PublicComplaintListOut:
-    """List complaints for the anonymous public map: no photos, no PII, coarse pins."""
-    items = list_public(session, limit=limit, offset=offset, ward_code=ward, category=category)
+    """List complaints for the anonymous public map: no photos, no PII, coarse pins.
+
+    ``near_lat``/``near_lon``/``radius_m`` narrow the map to what is around the
+    citizen; passing only some of them is a validation error rather than a silently
+    unbounded list.
+    """
+    if (near_lat is None) != (near_lon is None) or (near_lat is None) != (radius_m is None):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={
+                "code": "invalid_near",
+                "message": "near_lat, near_lon and radius_m go together",
+            },
+        )
+
+    items = list_public(
+        session,
+        limit=limit,
+        offset=offset,
+        ward_code=ward,
+        category=category,
+        near_latitude=near_lat,
+        near_longitude=near_lon,
+        radius_m=radius_m,
+        open_only=open_only,
+    )
     wards = _ward_briefs(session, items)
     return PublicComplaintListOut(
         items=[

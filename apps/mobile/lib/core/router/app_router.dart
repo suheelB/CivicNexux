@@ -8,8 +8,13 @@ import 'package:civic_nexus/features/consent/consent_page.dart';
 import 'package:civic_nexus/features/home/home_page.dart';
 import 'package:civic_nexus/features/language/language_page.dart';
 import 'package:civic_nexus/features/report/report_page.dart';
+import 'package:civic_nexus/features/nearby/nearby_page.dart';
 import 'package:civic_nexus/features/settings/settings_page.dart';
 import 'package:civic_nexus/features/splash/splash_page.dart';
+import 'package:civic_nexus/features/tracking/complaint_detail_page.dart';
+import 'package:civic_nexus/features/tracking/my_complaints_page.dart';
+import 'package:civic_nexus/features/updates/updates_page.dart';
+import 'package:civic_nexus/features/wards/wards_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -105,6 +110,27 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: '/settings',
         builder: (_, GoRouterState __) => const SettingsPage(),
+      ),
+      // Chunk 10 tracking. These four are reached from home; the detail route is
+      // also where a notification deep link lands (see pendingDeepLinkProvider).
+      GoRoute(
+        path: '/complaints',
+        builder: (_, GoRouterState __) => const MyComplaintsPage(),
+      ),
+      GoRoute(
+        path: '/complaints/:id',
+        builder: (_, GoRouterState state) => ComplaintDetailPage(
+          complaintId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+      GoRoute(
+        path: '/nearby',
+        builder: (_, GoRouterState __) => const NearbyPage(),
+      ),
+      GoRoute(path: '/wards', builder: (_, GoRouterState __) => const WardsPage()),
+      GoRoute(
+        path: '/updates',
+        builder: (_, GoRouterState __) => const UpdatesPage(),
       ),
     ],
   );

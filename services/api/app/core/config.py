@@ -73,6 +73,11 @@ class Settings(BaseSettings):
     consent_version: str = "2026-12-dpdp-v1"
     password_min_length: int = 10
 
+    # --- Community (chunk 10) ---------------------------------------------
+    # "I have this problem too" clicks one citizen may make in an hour. The limit
+    # exists so one supporter cannot inflate a pile (or the affected count).
+    upvote_max_per_hour: int = 10
+
     ai_service_url: str = "http://localhost:8100"
     # --- AI analysis (chunk 5) --------------------------------------------
     # How long one /analyze call may take before the task backs off and retries.
