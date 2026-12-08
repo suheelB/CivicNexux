@@ -94,5 +94,89 @@
   "errorValidation": "ನೀವು ನಮೂದಿಸಿದ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
   "errorConsentRequired": "ಮೊದಲು ಗೋಪ್ಯತೆ ಸೂಚನೆಗೆ ಒಪ್ಪಿಗೆ ಕೊಡಿ.",
   "errorForbidden": "ಇದನ್ನು ಮಾಡಲು ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ.",
-  "errorUnknown": "ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+  "errorUnknown": "ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+
+  "categoryRoadDamage": "ರಸ್ತೆ ಹಾನಿ",
+  "categoryWaterLogging": "ನೀರು ನಿಲ್ಲುವುದು",
+  "categoryOther": "ಬೇರೆ ಸಮಸ್ಯೆ",
+  "reportCategoryTitle": "ಸಮಸ್ಯೆ ಯಾವುದು?",
+  "reportCategorySubtitle": "ಒಂದು ಚಿತ್ರವನ್ನು ಒತ್ತಿ.",
+  "captureTitle": "ಫೋಟೋ ತೆಗೆಯಿರಿ",
+  "captureHint": "ಸಮಸ್ಯೆ ಪೂರ್ತಿ ಕಾಣುವಂತೆ ಸ್ವಲ್ಪ ಹಿಂದೆ ನಿಂತು ಫೋಟೋ ತೆಗೆಯಿರಿ.",
+  "captureButton": "ಫೋಟೋ ತೆಗೆಯಿರಿ",
+  "captureAnother": "ಇನ್ನೊಂದು ಫೋಟೋ",
+  "photoCount": "{count} / {max} ಫೋಟೋ",
+  "@photoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraDenied": "ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ಇಲ್ಲ. Android ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ಕೊಡಿ.",
+  "confirmTitle": "ಪರಿಶೀಲಿಸಿ ಕಳುಹಿಸಿ",
+  "locationLabel": "ಸ್ಥಳ",
+  "accuracyLabel": "ನಿಖರತೆ {metres} ಮೀ",
+  "@accuracyLabel": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "weakGps": "GPS ಸಿಗ್ನಲ್ ದುರ್ಬಲವಾಗಿದೆ. ತೆರೆದ ಜಾಗಕ್ಕೆ ಹೋಗಿ.",
+  "movePinHint": "ಗುರುತನ್ನು ಸರಿಯಾದ ಸ್ಥಳಕ್ಕೆ ಇಡಲು ನಕ್ಷೆಯನ್ನು ಜರಗಿಸಿ.",
+  "retryLocation": "ಸ್ಥಳ ಮತ್ತೆ ಪಡೆಯಿರಿ",
+  "locationPermissionDenied": "ದೂರು ದಾಖಲಿಸಲು ಸ್ಥಳ ಅನುಮತಿ ಬೇಕು.",
+  "locationPermissionForever": "ಸ್ಥಳ ಅನುಮತಿ ಆಫ್ ಆಗಿದೆ. Android ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಆನ್ ಮಾಡಿ.",
+  "locationServiceOff": "GPS ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "locationFailed": "ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "outsideCity": "ಈ ಸ್ಥಳ ದಾವಣಗೆರೆ ನಗರದ ಹೊರಗಿದೆ. ನಗರದ ಒಳಗಿನ ಸಮಸ್ಯೆಗಳನ್ನು ಮಾತ್ರ ಸ್ವೀಕರಿಸುತ್ತೇವೆ.",
+  "noteLabel": "ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",
+  "noteHint": "ಉದಾಹರಣೆ: ಶಾಲೆಯ ಗೇಟ್ ಎದುರು",
+  "speakNote": "ಟೈಪ್ ಮಾಡುವ ಬದಲು ಮಾತನಾಡಿ",
+  "speechUnavailable": "ಈ ಫೋನ್‌ನಲ್ಲಿ ಧ್ವನಿ ನಮೂದನೆ ಲಭ್ಯವಿಲ್ಲ.",
+  "submitReport": "ದೂರು ಕಳುಹಿಸಿ",
+  "submitting": "ಕಳುಹಿಸುತ್ತಿದೆ…",
+  "queuedTitle": "ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",
+  "queuedBody": "ಈಗ ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ. ಆನ್‌ಲೈನ್ ಆದಾಗ ನಿಮ್ಮ ದೂರನ್ನು ತಾನೇ ಕಳುಹಿಸುತ್ತೇವೆ.",
+  "queueRetry": "ಈಗ ಕಳುಹಿಸಿ",
+  "queuePending": "{count} ದೂರು ಕಳುಹಿಸಲು ಬಾಕಿ ಇದೆ",
+  "@queuePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sentTitle": "ದೂರು ಕಳುಹಿಸಲಾಗಿದೆ",
+  "sentBody": "ನಿಮ್ಮ ದೂರು ಸಂಖ್ಯೆ #{id}.",
+  "@sentBody": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "aiChecking": "AI ಫೋಟೋ ಪರಿಶೀಲಿಸುತ್ತಿದೆ…",
+  "aiSuggestion": "AI ಸೂಚನೆ: {category}, ತೀವ್ರತೆ {severity}",
+  "@aiSuggestion": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "severity": {
+        "type": "String"
+      }
+    }
+  },
+  "doneButton": "ಮುಗಿಯಿತು",
+  "errorOutsideServiceArea": "ಈ ಸ್ಥಳ ದಾವಣಗೆರೆ ಮಹಾನಗರ ಪಾಲಿಕೆ ವ್ಯಾಪ್ತಿಯ ಹೊರಗಿದೆ. ದೂರು ಸ್ವೀಕರಿಸಲಾಗುವುದಿಲ್ಲ.",
+  "severityLow": "ಕಡಿಮೆ",
+  "severityMedium": "ಮಧ್ಯಮ",
+  "severityHigh": "ಹೆಚ್ಚು",
+  "severityCritical": "ಅತಿ ಗಂಭೀರ"
 }

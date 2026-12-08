@@ -20,6 +20,55 @@ onboarding, tokens).
 login -> home. Completing a gate moves the app on by itself; no screen pushes the
 next route except settings and "change number".
 
+## Report flow (chunk 9)
+
+`/report` is category grid -> camera -> confirm -> sent, one page with four steps
+(`lib/features/report/`).
+
+- **Category**: six icons (pothole, damaged road, garbage, drainage, water logging,
+  other). Picking one starts the GPS fix and opens the camera.
+- **Camera**: `image_picker` with `maxWidth/maxHeight: 1600` and `imageQuality: 82`,
+  so the JPEG leaves the phone already compressed. 1-3 photos; extras are added
+  from the confirm step.
+- **Confirm**: OpenStreetMap via `flutter_map`, pin fixed at the centre (drag the
+  map to move it), accuracy chip (green <=20 m, amber <=50 m, red beyond), optional
+  text note with on-device dictation (`speech_to_text`, `kn-IN`/`en-IN`, falls back
+  to typing), then send.
+- **Sent**: complaint number, plus the AI verdict as soon as
+  `GET /complaints/{id}` reports one (the API analyses asynchronously).
+
+### Offline queue
+
+A transient failure (`network`, `timeout`) stores the report in a drift table
+(`QueuedReports`) and shows "saved on this phone". Photos are copied into the app
+support directory so the OS cache cannot clear them. The home screen shows a
+banner with the count and a "Send now" button; the queue also retries on its own
+with 60 s, 120 s, 240 s ... backoff capped at an hour. Retries reuse the stored
+`client_id`, so a duplicate send cannot create a second complaint. A report the
+API refuses (`outside_service_area`, validation, auth) stays queued but is not
+retried automatically.
+
+### Geofence
+
+The API's PostGIS ward polygons remain authoritative. The app only pre-checks a
+coarse Davanagere box (`isInsideDavanagere`) to block an obviously out-of-city
+photo, and shows the localized message when the API answers
+`outside_service_area`.
+
+### Permissions
+
+`AndroidManifest.xml` declares INTERNET, FINE/COARSE location, CAMERA and
+RECORD_AUDIO (dictation), plus a `RecognitionService` query. Camera denial, GPS
+off, permission refusal and a failed fix each have their own localized message
+and retry button.
+
+### Tests
+
+Widget tests fake the camera, location, speech, photo store and API, and turn map
+tiles off (`mapTilesEnabledProvider`) because widget tests have no network. The
+drift store itself is not exercised by `flutter test` (no sqlite3 on the Windows
+test host); the queue logic is tested through the in-memory store.
+
 ## Requirements
 
 - Flutter **3.32 or newer** (generated localisations live in `lib/l10n`; the old

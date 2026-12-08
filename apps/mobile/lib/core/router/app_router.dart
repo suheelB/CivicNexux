@@ -1,11 +1,13 @@
 import 'package:civic_nexus/core/auth/auth_controller.dart';
 import 'package:civic_nexus/core/bootstrap/splash_providers.dart';
 import 'package:civic_nexus/core/onboarding/onboarding_controller.dart';
+import 'package:civic_nexus/core/reports/report_models.dart';
 import 'package:civic_nexus/features/auth/login_page.dart';
 import 'package:civic_nexus/features/auth/otp_page.dart';
 import 'package:civic_nexus/features/consent/consent_page.dart';
 import 'package:civic_nexus/features/home/home_page.dart';
 import 'package:civic_nexus/features/language/language_page.dart';
+import 'package:civic_nexus/features/report/report_page.dart';
 import 'package:civic_nexus/features/settings/settings_page.dart';
 import 'package:civic_nexus/features/splash/splash_page.dart';
 import 'package:flutter/widgets.dart';
@@ -92,6 +94,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             OtpPage(phone: state.extra is String ? state.extra! as String : ''),
       ),
       GoRoute(path: _home, builder: (_, GoRouterState __) => const HomePage()),
+      GoRoute(
+        path: '/report',
+        builder: (_, GoRouterState state) => ReportPage(
+          category: state.extra is ReportCategory
+              ? state.extra! as ReportCategory
+              : null,
+        ),
+      ),
       GoRoute(
         path: '/settings',
         builder: (_, GoRouterState __) => const SettingsPage(),

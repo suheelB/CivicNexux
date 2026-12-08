@@ -1,26 +1,32 @@
+import 'package:civic_nexus/core/reports/report_models.dart';
+import 'package:civic_nexus/core/reports/report_queue.dart';
 import 'package:civic_nexus/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The three categories a citizen can report, matching the API's
-/// `ComplaintCategory` values the AI service verifies.
-enum ReportCategory { pothole, garbage, drainage }
-
-/// Home: one large "Report a problem" action and the three category shortcuts.
-class HomePage extends ConsumerWidget {
+/// Home: one large "Report a problem" action, the three common categories and a
+/// banner for reports waiting in the offline queue.
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
+  @override
+  void initState() {
+    super.initState();
+    // Retry anything left from a previous session.
+    Future<void>.microtask(() => ref.read(reportQueueProvider.notifier).load());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-
-    void notYetAvailable() {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.reportComingSoon)));
-    }
+    final QueueState queue = ref.watch(reportQueueProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -46,16 +52,13 @@ class HomePage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              l10n.homeSubtitle,
-              style: theme.textTheme.bodyLarge,
-            ),
+            Text(l10n.homeSubtitle, style: theme.textTheme.bodyLarge),
             const SizedBox(height: 24),
             SizedBox(
               height: 96,
               child: FilledButton.icon(
                 key: const Key('report_problem'),
-                onPressed: notYetAvailable,
+                onPressed: () => context.push('/report'),
                 icon: const Icon(Icons.add_a_photo_outlined, size: 32),
                 label: Text(
                   l10n.reportProblem,
@@ -66,6 +69,30 @@ class HomePage extends ConsumerWidget {
                 ),
               ),
             ),
+            if (queue.count > 0) ...<Widget>[
+              const SizedBox(height: 16),
+              Card(
+                key: const Key('queue_banner'),
+                color: theme.colorScheme.tertiaryContainer,
+                child: ListTile(
+                  leading: const Icon(Icons.cloud_off_outlined),
+                  title: Text(l10n.queuePending(queue.count)),
+                  trailing: queue.syncing
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : TextButton(
+                          key: const Key('queue_retry'),
+                          onPressed: () => ref
+                              .read(reportQueueProvider.notifier)
+                              .sync(force: true),
+                          child: Text(l10n.queueRetry),
+                        ),
+                ),
+              ),
+            ],
             const SizedBox(height: 32),
             Text(
               l10n.categoriesTitle,
@@ -82,7 +109,6 @@ class HomePage extends ConsumerWidget {
                     category: ReportCategory.pothole,
                     icon: Icons.construction,
                     label: l10n.categoryPothole,
-                    onTap: notYetAvailable,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -91,7 +117,6 @@ class HomePage extends ConsumerWidget {
                     category: ReportCategory.garbage,
                     icon: Icons.delete_outline,
                     label: l10n.categoryGarbage,
-                    onTap: notYetAvailable,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -100,7 +125,6 @@ class HomePage extends ConsumerWidget {
                     category: ReportCategory.drainage,
                     icon: Icons.water_damage_outlined,
                     label: l10n.categoryDrainage,
-                    onTap: notYetAvailable,
                   ),
                 ),
               ],
@@ -121,19 +145,17 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-/// A big icon + label button, sized for one-handed use and low literacy.
+/// A big icon + label shortcut that opens the report flow with a category chosen.
 class _CategoryTile extends StatelessWidget {
   const _CategoryTile({
     required this.category,
     required this.icon,
     required this.label,
-    required this.onTap,
   });
 
   final ReportCategory category;
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +167,7 @@ class _CategoryTile extends StatelessWidget {
       child: InkWell(
         key: Key('category_${category.name}'),
         borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
+        onTap: () => context.push('/report', extra: category),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
           child: Column(

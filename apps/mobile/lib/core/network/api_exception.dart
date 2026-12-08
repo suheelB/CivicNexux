@@ -101,6 +101,8 @@ String localizedApiError(AppLocalizations l10n, Object error) {
       return l10n.errorOtpDelivery;
     case 'consent_required':
       return l10n.errorConsentRequired;
+    case 'outside_service_area':
+      return l10n.errorOutsideServiceArea;
     case 'validation':
       return l10n.errorValidation;
     default:

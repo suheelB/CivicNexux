@@ -94,5 +94,89 @@
   "errorValidation": "Check the details you entered.",
   "errorConsentRequired": "Please accept the privacy notice first.",
   "errorForbidden": "You are not allowed to do that.",
-  "errorUnknown": "Something went wrong. Try again."
+  "errorUnknown": "Something went wrong. Try again.",
+
+  "categoryRoadDamage": "Damaged road",
+  "categoryWaterLogging": "Water logging",
+  "categoryOther": "Other problem",
+  "reportCategoryTitle": "What is the problem?",
+  "reportCategorySubtitle": "Tap one picture.",
+  "captureTitle": "Take a photo",
+  "captureHint": "Stand back so the whole problem is in the photo.",
+  "captureButton": "Take photo",
+  "captureAnother": "Add another photo",
+  "photoCount": "{count} of {max} photos",
+  "@photoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraDenied": "Camera permission is off. Allow camera access in Android settings.",
+  "confirmTitle": "Check and send",
+  "locationLabel": "Location",
+  "accuracyLabel": "Accurate to {metres} m",
+  "@accuracyLabel": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "weakGps": "Weak GPS signal. Move to an open area.",
+  "movePinHint": "Move the map to put the pin on the problem.",
+  "retryLocation": "Get my location again",
+  "locationPermissionDenied": "Civic Nexus needs location permission to file your report.",
+  "locationPermissionForever": "Location permission is blocked. Turn it on in Android settings.",
+  "locationServiceOff": "Turn on GPS, then try again.",
+  "locationFailed": "Could not get your location. Try again.",
+  "outsideCity": "This place is outside Davanagere. Only problems inside the city can be reported.",
+  "noteLabel": "Note (optional)",
+  "noteHint": "For example: in front of the school gate",
+  "speakNote": "Speak instead of typing",
+  "speechUnavailable": "Speech input is not available on this phone.",
+  "submitReport": "Send report",
+  "submitting": "Sending…",
+  "queuedTitle": "Saved on this phone",
+  "queuedBody": "No internet right now. We will send your report automatically when you are online.",
+  "queueRetry": "Send now",
+  "queuePending": "{count} report(s) waiting to send",
+  "@queuePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sentTitle": "Report sent",
+  "sentBody": "Your complaint number is #{id}.",
+  "@sentBody": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "aiChecking": "Checking the photo with AI…",
+  "aiSuggestion": "AI suggests: {category}, severity {severity}",
+  "@aiSuggestion": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "severity": {
+        "type": "String"
+      }
+    }
+  },
+  "doneButton": "Done",
+  "errorOutsideServiceArea": "This place is outside Davanagere City Corporation limits, so the report cannot be accepted.",
+  "severityLow": "Low",
+  "severityMedium": "Medium",
+  "severityHigh": "High",
+  "severityCritical": "Critical"
 }
