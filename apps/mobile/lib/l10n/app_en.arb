@@ -208,7 +208,7 @@
   "meTooButton": "I have this problem too",
   "meTooDone": "Counted. Thank you.",
   "meTooAlready": "You already supported this.",
-  "affectedCount": "{count} people reported this",
+  "affectedCount": "{count, plural, =1{{count} person reported this} other{{count} people reported this}}",
   "@affectedCount": {
     "placeholders": {
       "count": {
@@ -269,7 +269,7 @@
   "eventAiAnalyzed": "Photo checked by AI",
   "eventAiFallback": "Photo could not be checked by AI",
   "eventStatusChanged": "Status updated",
-  "eventRouted": "Sent to a department",
+  "eventRouted": "Routed to a department",
   "eventDispatched": "Sent to the department",
   "eventDuplicateLinked": "Another report was merged",
   "eventPhotoAdded": "A photo was added",
