@@ -14,6 +14,9 @@ list. Remove entries once reviewed and approved.
 | `errorOtpDelivery` | SMS ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | `apps/mobile/lib/l10n/app_kn.arb` | Confirm SMS terminology used by the corporation |
 | chunk 9 report flow | see `app_kn.arb` | `apps/mobile/lib/l10n/app_kn.arb` | Category names, camera/GPS/permission messages, queue and AI-suggestion copy added in chunk 9 |
 | chunk 10 tracking | see `app_kn.arb` | `apps/mobile/lib/l10n/app_kn.arb` | Complaint status and timeline event labels, upvote/reopen copy, nearby map, ward report card and update inbox added in chunk 10 |
+| chunk 11 design gallery | see `app_kn.arb` | `apps/mobile/lib/l10n/app_kn.arb` | Gallery section names and the sample labels used to exercise the design system; the labels stand in for screen copy that arrives with the redesign |
+| `homeWelcome` | ಸ್ವಾಗತ | `apps/mobile/lib/l10n/app_kn.arb` | Greeting on the home pill; confirm the corporation's preferred welcome wording |
+| `gallerySectionAurora` | ಆರೋರಾ ಮತ್ತು ಬ್ರಾಂಡ್ | `apps/mobile/lib/l10n/app_kn.arb` | Added with the midnight-aurora refresh; "aurora" is transliterated |
 
 Reviewer checklist:
 

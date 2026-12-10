@@ -1,6 +1,11 @@
 import 'package:civic_nexus/core/community/community_api.dart';
 import 'package:civic_nexus/core/community/community_models.dart';
 import 'package:civic_nexus/core/network/api_exception.dart';
+import 'package:civic_nexus/design/aurora.dart';
+import 'package:civic_nexus/design/components/civic_complaint_card.dart';
+import 'package:civic_nexus/design/components/civic_icons.dart';
+import 'package:civic_nexus/design/components/civic_states.dart';
+import 'package:civic_nexus/design/tokens.dart';
 import 'package:civic_nexus/l10n/app_localizations.dart';
 import 'package:civic_nexus/l10n/community_labels.dart';
 import 'package:civic_nexus/l10n/report_labels.dart';
@@ -12,77 +17,81 @@ import 'package:material_ui/material_ui.dart';
 class MyComplaintsPage extends ConsumerWidget {
   const MyComplaintsPage({super.key});
 
+  CivicStatusTone _tone(ComplaintState status) {
+    if (status == ComplaintState.resolved || status == ComplaintState.closed) {
+      return CivicStatusTone.resolved;
+    }
+    if (status == ComplaintState.rejected ||
+        status == ComplaintState.duplicate) {
+      return CivicStatusTone.rejected;
+    }
+    if (status == ComplaintState.inProgress ||
+        status == ComplaintState.dispatched ||
+        status == ComplaintState.acknowledged) {
+      return CivicStatusTone.waiting;
+    }
+    return CivicStatusTone.active;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final AsyncValue<List<ComplaintSummary>> complaints = ref.watch(myComplaintsProvider);
+    final AsyncValue<List<ComplaintSummary>> complaints =
+        ref.watch(myComplaintsProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.myComplaintsTitle)),
-      body: SafeArea(
-        child: complaints.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (Object error, StackTrace _) => _Message(
-            text: error is ApiException
-                ? localizedApiError(l10n, error)
-                : l10n.myComplaintsError,
-            onRetry: () => ref.invalidate(myComplaintsProvider),
-            retryLabel: l10n.retryLabel,
-          ),
-          data: (List<ComplaintSummary> items) {
-            if (items.isEmpty) {
-              return _Message(text: l10n.myComplaintsEmpty);
-            }
-            return ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: items.length,
-              separatorBuilder: (_, int __) => const SizedBox(height: 8),
-              itemBuilder: (BuildContext context, int index) {
-                final ComplaintSummary item = items[index];
-                return Card(
-                  key: Key('complaint_${item.id}'),
-                  child: ListTile(
-                    title: Text('#${item.id} · ${categoryLabel(l10n, item.category)}'),
-                    subtitle: Text(
-                      '${statusLabel(l10n, item.status)} · '
-                      '${l10n.affectedCount(item.affectedCount)}',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/complaints/${item.id}'),
-                  ),
+      body: AuroraBackground(
+        child: SafeArea(
+          top: false,
+          child: complaints.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.all(CivicSpace.xl),
+              child: CivicSkeletonList(),
+            ),
+            error: (Object error, StackTrace _) => CivicErrorState(
+              message: error is ApiException
+                  ? localizedApiError(l10n, error)
+                  : l10n.myComplaintsError,
+              retryLabel: l10n.retryLabel,
+              onRetry: () => ref.invalidate(myComplaintsProvider),
+            ),
+            data: (List<ComplaintSummary> items) {
+              if (items.isEmpty) {
+                return CivicEmptyState(
+                  title: l10n.myComplaintsEmpty,
+                  body: l10n.timelineWaiting,
+                  actionLabel: l10n.reportProblem,
+                  glyph: CivicGlyph.grid,
+                  onAction: () => context.push('/report'),
                 );
-              },
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// A short centered message with an optional retry button.
-class _Message extends StatelessWidget {
-  const _Message({required this.text, this.onRetry, this.retryLabel});
-
-  final String text;
-  final VoidCallback? onRetry;
-  final String? retryLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(text, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
-            if (onRetry != null && retryLabel != null) ...<Widget>[
-              const SizedBox(height: 16),
-              OutlinedButton(onPressed: onRetry, child: Text(retryLabel!)),
-            ],
-          ],
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(
+                  CivicSpace.xl,
+                  CivicSpace.m,
+                  CivicSpace.xl,
+                  CivicSpace.xxl,
+                ),
+                itemCount: items.length,
+                separatorBuilder: (_, int __) =>
+                    const SizedBox(height: CivicSpace.m),
+                itemBuilder: (BuildContext context, int index) {
+                  final ComplaintSummary item = items[index];
+                  return CivicComplaintCard(
+                    key: Key('complaint_${item.id}'),
+                    complaintId:
+                        'DVG-${item.id.toString().padLeft(4, '0')}',
+                    title: categoryLabel(l10n, item.category),
+                    statusLabel: statusLabel(l10n, item.status),
+                    slaLabel: shortDate(item.createdAt),
+                    tone: _tone(item.status),
+                    onTap: () => context.push('/complaints/${item.id}'),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );

@@ -1,6 +1,11 @@
 import 'package:civic_nexus/core/community/community_api.dart';
 import 'package:civic_nexus/core/community/community_models.dart';
 import 'package:civic_nexus/core/network/api_exception.dart';
+import 'package:civic_nexus/design/aurora.dart';
+import 'package:civic_nexus/design/components/civic_icons.dart';
+import 'package:civic_nexus/design/components/civic_panel.dart';
+import 'package:civic_nexus/design/components/civic_states.dart';
+import 'package:civic_nexus/design/tokens.dart';
 import 'package:civic_nexus/l10n/app_localizations.dart';
 import 'package:civic_nexus/l10n/community_labels.dart';
 import 'package:civic_nexus/l10n/report_labels.dart';
@@ -53,7 +58,7 @@ class _ComplaintDetailPageState extends ConsumerState<ComplaintDetailPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
+    final CivicColors colors = CivicThemeColors.of(context);
     final AsyncValue<ComplaintTimeline> timeline = ref.watch(
       complaintTimelineProvider(widget.complaintId),
     );
@@ -62,79 +67,208 @@ class _ComplaintDetailPageState extends ConsumerState<ComplaintDetailPage> {
       appBar: AppBar(
         title: Text(l10n.complaintDetailTitle(widget.complaintId)),
       ),
-      body: SafeArea(
-        child: timeline.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (Object error, StackTrace _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                localizedApiError(l10n, error),
-                textAlign: TextAlign.center,
+      body: AuroraBackground(
+        intensity: 0.7,
+        child: SafeArea(
+          top: false,
+          child: timeline.when(
+            loading: () => const Center(
+              child: Padding(
+                padding: EdgeInsets.all(CivicSpace.xl),
+                child: CivicSkeletonList(),
               ),
             ),
-          ),
-          data: (ComplaintTimeline data) => ListView(
-            padding: const EdgeInsets.all(20),
-            children: <Widget>[
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: <Widget>[
-                  Chip(label: Text(categoryLabel(l10n, data.category))),
-                  Chip(
-                    key: const Key('detail_status'),
-                    label: Text(statusLabel(l10n, data.status)),
-                    backgroundColor: data.status.isOpen
-                        ? theme.colorScheme.primaryContainer
-                        : theme.colorScheme.tertiaryContainer,
+            error: (Object error, StackTrace _) => CivicErrorState(
+              message: localizedApiError(l10n, error),
+              retryLabel: l10n.retryLabel,
+              onRetry: () => ref.invalidate(
+                complaintTimelineProvider(widget.complaintId),
+              ),
+            ),
+            data: (ComplaintTimeline data) => ListView(
+              padding: const EdgeInsets.fromLTRB(
+                CivicSpace.xl,
+                CivicSpace.m,
+                CivicSpace.xl,
+                CivicSpace.xxl,
+              ),
+              children: <Widget>[
+                Container(
+                  padding: const EdgeInsets.all(CivicSpace.l),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: <Color>[
+                        colors.accent.withValues(alpha: 0.45),
+                        colors.surfaceRaised,
+                      ],
+                    ),
+                    borderRadius: CivicRadius.lgAll,
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        categoryLabel(l10n, data.category),
+                        style: TextStyle(
+                          fontFamily: 'CivicSans',
+                          fontFamilyFallback: const <String>['CivicSansKn'],
+                          fontSize: 24,
+                          height: 1.25,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.4,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: CivicSpace.s),
+                      Wrap(
+                        spacing: CivicSpace.s,
+                        runSpacing: CivicSpace.s,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: <Widget>[
+                          Container(
+                            key: const Key('detail_status'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: CivicSpace.m,
+                              vertical: CivicSpace.xs + 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: data.status.isOpen
+                                  ? colors.accentText.withValues(alpha: 0.16)
+                                  : colors.success.withValues(alpha: 0.14),
+                              borderRadius: CivicRadius.full,
+                              border: Border.all(
+                                color: data.status.isOpen
+                                    ? colors.accentText.withValues(alpha: 0.5)
+                                    : colors.success.withValues(alpha: 0.5),
+                              ),
+                            ),
+                            child: Text(
+                              statusLabel(l10n, data.status),
+                              style: TextStyle(
+                                fontFamily: 'CivicSans',
+                                fontFamilyFallback: const <String>[
+                                  'CivicSansKn',
+                                ],
+                                fontSize: 12,
+                                height: 1.4,
+                                fontWeight: FontWeight.w600,
+                                color: data.status.isOpen
+                                    ? colors.accentText
+                                    : colors.success,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            l10n.affectedCount(data.affectedCount),
+                            style: TextStyle(
+                              fontFamily: 'CivicSans',
+                              fontFamilyFallback: const <String>[
+                                'CivicSansKn',
+                              ],
+                              fontSize: 12,
+                              height: 1.4,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                if (data.beforePhotoUrls.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: CivicSpace.xl),
+                  Text(
+                    l10n.beforePhotoLabel,
+                    style: TextStyle(
+                      fontFamily: 'CivicSans',
+                      fontFamilyFallback: const <String>['CivicSansKn'],
+                      fontSize: 14,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: CivicSpace.s),
+                  _PhotoRow(urls: data.beforePhotoUrls),
+                ],
+                if (data.afterPhotoUrl != null) ...<Widget>[
+                  const SizedBox(height: CivicSpace.l),
+                  Text(
+                    l10n.afterPhotoLabel,
+                    style: TextStyle(
+                      fontFamily: 'CivicSans',
+                      fontFamilyFallback: const <String>['CivicSansKn'],
+                      fontSize: 14,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: CivicSpace.s),
+                  _PhotoRow(urls: <String>[data.afterPhotoUrl!]),
+                ],
+                const SizedBox(height: CivicSpace.xl),
+                Text(
+                  l10n.timelineTitle,
+                  style: TextStyle(
+                    fontFamily: 'CivicSans',
+                    fontFamilyFallback: const <String>['CivicSansKn'],
+                    fontSize: 18,
+                    height: 1.3,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: CivicSpace.m),
+                if (data.items.isEmpty)
+                  Text(
+                    l10n.timelineWaiting,
+                    style: TextStyle(
+                      fontFamily: 'CivicSans',
+                      fontFamilyFallback: const <String>['CivicSansKn'],
+                      fontSize: 14,
+                      height: 1.5,
+                      color: colors.textSecondary,
+                    ),
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(
+                      CivicSpace.m,
+                      CivicSpace.l,
+                      CivicSpace.m,
+                      CivicSpace.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surface.withValues(alpha: 0.72),
+                      borderRadius: CivicRadius.lgAll,
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        for (int index = 0; index < data.items.length; index++)
+                          _TimelineTile(
+                            key: Key('timeline_entry_$index'),
+                            entry: data.items[index],
+                            isLast: index == data.items.length - 1,
+                          ),
+                      ],
+                    ),
+                  ),
+                if (data.status == ComplaintState.resolved) ...<Widget>[
+                  const SizedBox(height: CivicSpace.xl),
+                  OutlinedButton.icon(
+                    key: const Key('reopen_button'),
+                    onPressed: _reopening ? null : _reopen,
+                    icon: const Icon(Icons.refresh, size: 18),
+                    label: Text(l10n.reopenButton),
                   ),
                 ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.affectedCount(data.affectedCount),
-                style: theme.textTheme.bodyMedium,
-              ),
-              if (data.beforePhotoUrls.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 16),
-                Text(l10n.beforePhotoLabel, style: theme.textTheme.titleSmall),
-                const SizedBox(height: 8),
-                _PhotoRow(urls: data.beforePhotoUrls),
               ],
-              if (data.afterPhotoUrl != null) ...<Widget>[
-                const SizedBox(height: 16),
-                Text(l10n.afterPhotoLabel, style: theme.textTheme.titleSmall),
-                const SizedBox(height: 8),
-                _PhotoRow(urls: <String>[data.afterPhotoUrl!]),
-              ],
-              const SizedBox(height: 24),
-              Text(
-                l10n.timelineTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              if (data.items.isEmpty)
-                Text(l10n.timelineWaiting, style: theme.textTheme.bodyMedium)
-              else
-                for (int index = 0; index < data.items.length; index++)
-                  _TimelineTile(
-                    key: Key('timeline_entry_$index'),
-                    entry: data.items[index],
-                    isLast: index == data.items.length - 1,
-                  ),
-              if (data.status == ComplaintState.resolved) ...<Widget>[
-                const SizedBox(height: 24),
-                OutlinedButton.icon(
-                  key: const Key('reopen_button'),
-                  onPressed: _reopening ? null : _reopen,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n.reopenButton),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -150,28 +284,34 @@ class _PhotoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final CivicColors colors = CivicThemeColors.of(context);
     return SizedBox(
-      height: 110,
+      height: 128,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: urls.length,
-        separatorBuilder: (_, int __) => const SizedBox(width: 8),
+        separatorBuilder: (_, int __) => const SizedBox(width: CivicSpace.s),
         itemBuilder: (BuildContext context, int index) => ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: CivicRadius.mdAll,
           child: Image.network(
             urls[index],
-            width: 140,
-            height: 110,
+            width: 156,
+            height: 128,
             fit: BoxFit.cover,
-            errorBuilder: (BuildContext context, Object error, StackTrace? _) =>
-                const ColoredBox(
-                  color: Color(0xFFE8E8E8),
-                  child: SizedBox(
-                    width: 140,
-                    height: 110,
-                    child: Icon(Icons.image_not_supported_outlined),
-                  ),
-                ),
+            errorBuilder:
+                (BuildContext context, Object error, StackTrace? _) =>
+                    Container(
+                      width: 156,
+                      height: 128,
+                      color: colors.surfaceRaised,
+                      child: Center(
+                        child: CivicIcon(
+                          CivicGlyph.camera,
+                          size: 24,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ),
           ),
         ),
       ),
@@ -181,7 +321,11 @@ class _PhotoRow extends StatelessWidget {
 
 /// One row of the timeline: what happened, when, and the reason if there is one.
 class _TimelineTile extends StatelessWidget {
-  const _TimelineTile({super.key, required this.entry, required this.isLast});
+  const _TimelineTile({
+    super.key,
+    required this.entry,
+    required this.isLast,
+  });
 
   final TimelineEntry entry;
   final bool isLast;
@@ -189,7 +333,7 @@ class _TimelineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
+    final CivicColors colors = CivicThemeColors.of(context);
 
     return IntrinsicHeight(
       child: Row(
@@ -197,32 +341,73 @@ class _TimelineTile extends StatelessWidget {
         children: <Widget>[
           Column(
             children: <Widget>[
-              Icon(Icons.circle, size: 12, color: theme.colorScheme.primary),
+              Container(
+                width: 11,
+                height: 11,
+                decoration: BoxDecoration(
+                  color: isLast ? colors.accentText : colors.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isLast ? colors.accentText : colors.border,
+                    width: 1.5,
+                  ),
+                  boxShadow: isLast
+                      ? <BoxShadow>[
+                          BoxShadow(color: colors.glow, blurRadius: 10),
+                        ]
+                      : null,
+                ),
+              ),
               if (!isLast)
                 Expanded(
-                  child: Container(width: 2, color: theme.colorScheme.outlineVariant),
+                  child: Container(width: 1.5, color: colors.border),
                 ),
             ],
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: CivicSpace.m),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.only(bottom: CivicSpace.l),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
                     eventDetail(l10n, entry),
-                    style: theme.textTheme.bodyLarge?.copyWith(
+                    style: TextStyle(
+                      fontFamily: 'CivicSans',
+                      fontFamilyFallback: const <String>['CivicSansKn'],
+                      fontSize: 15,
+                      height: 1.45,
                       fontWeight: FontWeight.w600,
+                      color: colors.textPrimary,
                     ),
                   ),
                   if (entry.note != null && entry.note!.isNotEmpty)
-                    Text(entry.note!, style: theme.textTheme.bodyMedium),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        entry.note!,
+                        style: TextStyle(
+                          fontFamily: 'CivicSans',
+                          fontFamilyFallback: const <String>['CivicSansKn'],
+                          fontSize: 13,
+                          height: 1.5,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 2),
                   Text(
                     shortDate(entry.createdAt),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                    style: TextStyle(
+                      fontFamily: 'CivicMono',
+                      fontSize: 10,
+                      height: 1.5,
+                      letterSpacing: 0.3,
+                      color: colors.textSecondary,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
                     ),
                   ),
                 ],

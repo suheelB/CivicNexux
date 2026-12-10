@@ -44,3 +44,37 @@ flutter:
   # Required so `flutter pub get` / `flutter gen-l10n` generate the
   # AppLocalizations classes from lib/l10n/*.arb.
   generate: true
+  assets:
+    - assets/fonts/
+  # Fonts are bundled, never fetched at runtime. Noto Sans covers Latin,
+  # Noto Sans Kannada is the Kannada fallback, JetBrains Mono carries tabular
+  # figures for IDs, coordinates and scores.
+  fonts:
+    - family: CivicSans
+      fonts:
+        - asset: assets/fonts/NotoSans-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSans-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSans-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSans-Variable.ttf
+          weight: 700
+    - family: CivicSansKn
+      fonts:
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 700
+    - family: CivicMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+          weight: 700

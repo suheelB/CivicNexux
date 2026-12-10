@@ -5,6 +5,7 @@ import 'package:civic_nexus/core/reports/report_models.dart';
 import 'package:civic_nexus/features/auth/login_page.dart';
 import 'package:civic_nexus/features/auth/otp_page.dart';
 import 'package:civic_nexus/features/consent/consent_page.dart';
+import 'package:civic_nexus/features/dev/gallery_page.dart';
 import 'package:civic_nexus/features/home/home_page.dart';
 import 'package:civic_nexus/features/language/language_page.dart';
 import 'package:civic_nexus/features/report/report_page.dart';
@@ -15,6 +16,7 @@ import 'package:civic_nexus/features/tracking/complaint_detail_page.dart';
 import 'package:civic_nexus/features/tracking/my_complaints_page.dart';
 import 'package:civic_nexus/features/updates/updates_page.dart';
 import 'package:civic_nexus/features/wards/wards_page.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -132,6 +134,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         path: '/updates',
         builder: (_, GoRouterState __) => const UpdatesPage(),
       ),
+      // Design-system gallery: review only, never shipped in release builds.
+      if (kDebugMode)
+        GoRoute(
+          path: '/dev/gallery',
+          builder: (_, GoRouterState __) => const GalleryPage(),
+        ),
     ],
   );
 });

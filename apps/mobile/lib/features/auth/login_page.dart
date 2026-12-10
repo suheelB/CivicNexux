@@ -1,6 +1,9 @@
 import 'package:civic_nexus/core/auth/auth_api.dart';
 import 'package:civic_nexus/core/locale/locale_controller.dart';
 import 'package:civic_nexus/core/network/api_exception.dart';
+import 'package:civic_nexus/design/aurora.dart';
+import 'package:civic_nexus/design/components/civic_panel.dart';
+import 'package:civic_nexus/design/tokens.dart';
 import 'package:civic_nexus/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,66 +68,115 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
+    final CivicColors colors = CivicThemeColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.loginTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: <Widget>[
-            Icon(
-              Icons.sms_outlined,
-              size: 56,
-              color: theme.colorScheme.primary,
+      body: AuroraBackground(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              CivicSpace.xl,
+              CivicSpace.l,
+              CivicSpace.xl,
+              CivicSpace.xl,
             ),
-            const SizedBox(height: 16),
-            Text(l10n.loginSubtitle, style: theme.textTheme.bodyLarge),
-            const SizedBox(height: 24),
-            TextField(
-              key: const Key('phone_field'),
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.done,
-              maxLength: 10,
-              autofillHints: const <String>[AutofillHints.telephoneNumberNational],
-              inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.digitsOnly,
-              ],
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: l10n.phoneFieldLabel,
-                hintText: l10n.phoneFieldHint,
-                prefixText: '+91 ',
-                border: const OutlineInputBorder(),
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  const CivicBrandMark(size: 36),
+                  const Spacer(),
+                  const CivicStepDots(count: 3, active: 2),
+                ],
               ),
-            ),
-            if (_error != null) ...<Widget>[
-              const SizedBox(height: 8),
+              const SizedBox(height: CivicSpace.xxl),
+              CivicHeadline(text: l10n.loginTitle),
+              const SizedBox(height: CivicSpace.m),
               Text(
-                _error!,
-                key: const Key('login_error'),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.error,
+                l10n.loginSubtitle,
+                style: TextStyle(
+                  fontFamily: 'CivicSans',
+                  fontFamilyFallback: const <String>['CivicSansKn'],
+                  fontSize: 15,
+                  height: 1.55,
+                  color: colors.textSecondary,
                 ),
               ),
-            ],
-            const SizedBox(height: 24),
-            SizedBox(
-              height: 56,
-              child: FilledButton(
+              const SizedBox(height: CivicSpace.xxl),
+              TextField(
+                key: const Key('phone_field'),
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.done,
+                maxLength: 10,
+                autofillHints: const <String>[
+                  AutofillHints.telephoneNumberNational,
+                ],
+                inputFormatters: <TextInputFormatter>[
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
+                onSubmitted: (_) => _submit(),
+                style: TextStyle(
+                  fontFamily: 'CivicMono',
+                  fontSize: 18,
+                  letterSpacing: 1.4,
+                  color: colors.textPrimary,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
+                ),
+                decoration: InputDecoration(
+                  labelText: l10n.phoneFieldLabel,
+                  hintText: l10n.phoneFieldHint,
+                  prefixText: '+91  ',
+                  prefixStyle: TextStyle(
+                    fontFamily: 'CivicMono',
+                    fontSize: 18,
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
+              if (_error != null) ...<Widget>[
+                const SizedBox(height: CivicSpace.xs),
+                Text(
+                  _error!,
+                  key: const Key('login_error'),
+                  style: TextStyle(
+                    fontFamily: 'CivicSans',
+                    fontFamilyFallback: const <String>['CivicSansKn'],
+                    fontSize: 14,
+                    height: 1.5,
+                    color: colors.danger,
+                  ),
+                ),
+              ],
+              const SizedBox(height: CivicSpace.xl),
+              FilledButton(
                 key: const Key('send_code'),
                 onPressed: _sending ? null : _submit,
                 child: _sending
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: colors.accentOn,
+                        ),
                       )
                     : Text(l10n.sendCode),
               ),
-            ),
-          ],
+              const SizedBox(height: CivicSpace.l),
+              Text(
+                l10n.scopeNote,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'CivicMono',
+                  fontSize: 11,
+                  height: 1.5,
+                  color: colors.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

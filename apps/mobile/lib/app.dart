@@ -1,7 +1,9 @@
 import 'package:civic_nexus/core/community/deep_link.dart';
 import 'package:civic_nexus/core/locale/locale_controller.dart';
 import 'package:civic_nexus/core/router/app_router.dart';
-import 'package:civic_nexus/core/theme/app_theme.dart';
+import 'package:civic_nexus/design/motion.dart';
+import 'package:civic_nexus/design/theme.dart';
+import 'package:civic_nexus/design/tokens.dart';
 import 'package:civic_nexus/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +22,9 @@ class CivicNexusApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final Locale locale = ref.watch(localeControllerProvider);
     final GoRouter router = ref.watch(appRouterProvider);
+    final ThemeMode themeMode = ref.watch(appThemeProvider);
+    final bool reduceMotion = ref.watch(reduceMotionProvider);
+    final bool liteEffects = ref.watch(liteEffectsProvider);
 
     // A push notification (or a row in the update inbox) sets a path here; the
     // router opens it and the slot is cleared so the screen does not reopen.
@@ -36,8 +41,23 @@ class CivicNexusApp extends ConsumerWidget {
       onGenerateTitle: (BuildContext context) =>
           AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
+      // Both palettes are first class; the default follows the phone.
+      theme: buildCivicTheme(CivicColors.light),
+      darkTheme: buildCivicTheme(CivicColors.dark),
+      themeMode: themeMode,
       locale: locale,
+      // The OS "remove animations" setting and the in-app switch both win over
+      // any component's animation; "lite effects" additionally drops blur.
+      builder: (BuildContext context, Widget? child) {
+        final bool osReduced = MediaQuery.disableAnimationsOf(context);
+        return CivicMotionScope(
+          data: CivicMotionData(animate: !osReduced && !reduceMotion),
+          child: CivicEffectsScope(
+            lite: liteEffects || osReduced,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
+      },
       supportedLocales: AppLocalizations.supportedLocales,
       // AppLocalizations.localizationsDelegates only carries the deprecated
       // flutter_localizations delegates. The widgets come from material_ui and

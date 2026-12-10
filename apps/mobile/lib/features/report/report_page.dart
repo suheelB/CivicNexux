@@ -1,4 +1,7 @@
 import 'package:civic_nexus/core/reports/report_models.dart';
+import 'package:civic_nexus/design/aurora.dart';
+import 'package:civic_nexus/design/components/civic_panel.dart';
+import 'package:civic_nexus/design/tokens.dart';
 import 'package:civic_nexus/features/report/capture_step.dart';
 import 'package:civic_nexus/features/report/category_step.dart';
 import 'package:civic_nexus/features/report/confirm_step.dart';
@@ -45,6 +48,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final CivicColors colors = CivicThemeColors.of(context);
     final ReportFlowState state = ref.watch(reportFlowProvider);
 
     final String title = switch (state.step) {
@@ -55,22 +59,70 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     };
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: IconButton(
-          key: const Key('report_back'),
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => _onBack(state),
+      body: AuroraBackground(
+        intensity: state.step == ReportStep.sent ? 1 : 0.65,
+        child: SafeArea(
+          child: Column(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  CivicSpace.s,
+                  CivicSpace.xs,
+                  CivicSpace.xl,
+                  CivicSpace.xs,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    IconButton(
+                      key: const Key('report_back'),
+                      onPressed: () => _onBack(state),
+                      icon: Icon(
+                        Icons.arrow_back,
+                        color: colors.textPrimary,
+                        size: 22,
+                      ),
+                      tooltip: l10n.cancelLabel,
+                    ),
+                    const SizedBox(width: CivicSpace.xs),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'CivicSans',
+                          fontFamilyFallback: const <String>['CivicSansKn'],
+                          fontSize: 17,
+                          height: 1.3,
+                          fontWeight: FontWeight.w600,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: CivicSpace.s),
+                    CivicStepDots(
+                      count: 3,
+                      active: switch (state.step) {
+                        ReportStep.category => 0,
+                        ReportStep.capture => 1,
+                        ReportStep.confirm => 2,
+                        ReportStep.sent => 2,
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: switch (state.step) {
+                  ReportStep.category => const CategoryStep(),
+                  ReportStep.capture => const CaptureStep(),
+                  ReportStep.confirm => const ConfirmStep(),
+                  ReportStep.sent => const SentStep(),
+                },
+              ),
+            ],
+          ),
         ),
-        title: Text(title),
-      ),
-      body: SafeArea(
-        child: switch (state.step) {
-          ReportStep.category => const CategoryStep(),
-          ReportStep.capture => const CaptureStep(),
-          ReportStep.confirm => const ConfirmStep(),
-          ReportStep.sent => const SentStep(),
-        },
       ),
     );
   }

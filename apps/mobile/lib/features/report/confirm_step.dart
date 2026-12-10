@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:civic_nexus/core/network/api_exception.dart';
 import 'package:civic_nexus/core/reports/report_models.dart';
 import 'package:civic_nexus/core/reports/speech_service.dart';
+import 'package:civic_nexus/design/components/civic_icons.dart';
+import 'package:civic_nexus/design/components/civic_panel.dart';
+import 'package:civic_nexus/design/tokens.dart';
 import 'package:civic_nexus/features/report/pin_map.dart';
 import 'package:civic_nexus/features/report/report_flow_controller.dart';
 import 'package:civic_nexus/l10n/app_localizations.dart';
@@ -58,156 +61,262 @@ class _ConfirmStepState extends ConsumerState<ConfirmStep> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
+    final CivicColors colors = CivicThemeColors.of(context);
     final ReportFlowState state = ref.watch(reportFlowProvider);
     final ReportFlowController controller = ref.read(reportFlowProvider.notifier);
     final DeviceLocation? location = state.location;
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(
+        CivicSpace.xl,
+        CivicSpace.s,
+        CivicSpace.xl,
+        CivicSpace.xxl,
+      ),
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            for (int index = 0; index < state.photos.length; index += 1)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Stack(
-                  children: <Widget>[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.file(
-                        File(state.photos[index]),
-                        width: 76,
-                        height: 76,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, Object __, StackTrace? ___) => SizedBox(
-                          width: 76,
-                          height: 76,
-                          child: Icon(Icons.image_not_supported_outlined, color: theme.colorScheme.outline),
+        SizedBox(
+          height: 86,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: <Widget>[
+              for (int index = 0; index < state.photos.length; index += 1)
+                Padding(
+                  padding: const EdgeInsets.only(right: CivicSpace.s),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: <Widget>[
+                      ClipRRect(
+                        borderRadius: CivicRadius.mdAll,
+                        child: Image.file(
+                          File(state.photos[index]),
+                          width: 84,
+                          height: 84,
+                          fit: BoxFit.cover,
+                          errorBuilder:
+                              (_, Object __, StackTrace? ___) => Container(
+                                width: 84,
+                                height: 84,
+                                color: colors.surfaceRaised,
+                                child: CivicIcon(
+                                  CivicGlyph.camera,
+                                  size: 24,
+                                  color: colors.textSecondary,
+                                ),
+                              ),
                         ),
                       ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: IconButton(
-                        key: Key('remove_photo_$index'),
-                        iconSize: 18,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        onPressed: () => controller.removePhoto(index),
-                        icon: const Icon(Icons.cancel),
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: GestureDetector(
+                          key: Key('remove_photo_$index'),
+                          onTap: () => controller.removePhoto(index),
+                          child: Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: colors.border),
+                            ),
+                            child: Center(
+                              child: Icon(
+                                Icons.close,
+                                size: 13,
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (state.photos.length < 3)
+                GestureDetector(
+                  key: const Key('add_photo'),
+                  onTap: controller.takePhoto,
+                  child: Container(
+                    width: 84,
+                    height: 84,
+                    decoration: BoxDecoration(
+                      color: colors.accentText.withValues(alpha: 0.08),
+                      borderRadius: CivicRadius.mdAll,
+                      border: Border.all(
+                        color: colors.accentText.withValues(alpha: 0.45),
                       ),
                     ),
-                  ],
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        CivicIcon(
+                          CivicGlyph.camera,
+                          size: 22,
+                          color: colors.accentText,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.captureAnother,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'CivicSans',
+                            fontFamilyFallback: const <String>['CivicSansKn'],
+                            fontSize: 9,
+                            color: colors.accentText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            if (state.photos.length < 3)
-              OutlinedButton.icon(
-                key: const Key('add_photo'),
-                onPressed: controller.takePhoto,
-                icon: const Icon(Icons.add_a_photo_outlined),
-                label: Text(l10n.captureAnother),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.photoCount(state.photos.length, 3),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+            ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: CivicSpace.xs),
+        Text(
+          l10n.photoCount(state.photos.length, 3),
+          style: TextStyle(
+            fontFamily: 'CivicMono',
+            fontSize: 11,
+            height: 1.4,
+            color: colors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: CivicSpace.l),
         Text(
           l10n.locationLabel,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          style: TextStyle(
+            fontFamily: 'CivicSans',
+            fontFamilyFallback: const <String>['CivicSansKn'],
+            fontSize: 17,
+            height: 1.3,
+            fontWeight: FontWeight.w600,
+            color: colors.textPrimary,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: CivicSpace.s),
         if (state.locating)
           Row(
             children: <Widget>[
-              const SizedBox(
+              SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colors.accentText,
+                ),
               ),
-              const SizedBox(width: 12),
-              Text(l10n.loading),
+              const SizedBox(width: CivicSpace.m),
+              Text(
+                l10n.loading,
+                style: TextStyle(
+                  fontFamily: 'CivicSans',
+                  fontFamilyFallback: const <String>['CivicSansKn'],
+                  fontSize: 14,
+                  color: colors.textSecondary,
+                ),
+              ),
             ],
           )
         else if (state.locationFailure != null)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(
-                _locationMessage(l10n, state.locationFailure!),
-                key: const Key('location_error'),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.error,
+          CivicPanel(
+            padding: const EdgeInsets.all(CivicSpace.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  _locationMessage(l10n, state.locationFailure!),
+                  key: const Key('location_error'),
+                  style: TextStyle(
+                    fontFamily: 'CivicSans',
+                    fontFamilyFallback: const <String>['CivicSansKn'],
+                    fontSize: 14,
+                    height: 1.5,
+                    color: colors.danger,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                key: const Key('retry_location'),
-                onPressed: controller.retryLocation,
-                child: Text(l10n.retryLocation),
-              ),
-            ],
+                const SizedBox(height: CivicSpace.m),
+                OutlinedButton(
+                  key: const Key('retry_location'),
+                  onPressed: controller.retryLocation,
+                  child: Text(l10n.retryLocation),
+                ),
+              ],
+            ),
           )
         else if (location != null) ...<Widget>[
-          PinMap(
-            latitude: location.latitude,
-            longitude: location.longitude,
-            onMoved: controller.setPin,
+          ClipRRect(
+            borderRadius: CivicRadius.lgAll,
+            child: PinMap(
+              latitude: location.latitude,
+              longitude: location.longitude,
+              onMoved: controller.setPin,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: CivicSpace.s),
           Text(
             l10n.movePinHint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+            style: TextStyle(
+              fontFamily: 'CivicSans',
+              fontFamilyFallback: const <String>['CivicSansKn'],
+              fontSize: 12,
+              height: 1.5,
+              color: colors.textSecondary,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: CivicSpace.m),
           Row(
             children: <Widget>[
-              Icon(
-                Icons.my_location,
-                size: 18,
-                color: _accuracyColor(theme, location.accuracyM),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                l10n.accuracyLabel(location.accuracyM.round()),
-                key: const Key('accuracy_label'),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
-          ),
-          if (location.accuracyM > 50)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                l10n.weakGps,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.error,
+              AccuracyRing(accuracyM: location.accuracyM),
+              const SizedBox(width: CivicSpace.m),
+              Expanded(
+                child: Text(
+                  l10n.accuracyLabel(location.accuracyM.round()),
+                  key: const Key('accuracy_label'),
+                  style: TextStyle(
+                    fontFamily: 'CivicSans',
+                    fontFamilyFallback: const <String>['CivicSansKn'],
+                    fontSize: 14,
+                    color: colors.textPrimary,
+                  ),
                 ),
               ),
-            ),
+              if (location.accuracyM > 50)
+                Flexible(
+                  child: Text(
+                    l10n.weakGps,
+                    maxLines: 2,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontFamily: 'CivicSans',
+                      fontFamilyFallback: const <String>['CivicSansKn'],
+                      fontSize: 11,
+                      height: 1.3,
+                      color: colors.danger,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           if (!isInsideDavanagere(location.latitude, location.longitude))
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: CivicSpace.s),
               child: Text(
                 l10n.outsideCity,
                 key: const Key('outside_city'),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.error,
+                style: TextStyle(
+                  fontFamily: 'CivicSans',
+                  fontFamilyFallback: const <String>['CivicSansKn'],
+                  fontSize: 14,
+                  height: 1.5,
+                  color: colors.danger,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: CivicSpace.l),
         TextField(
           key: const Key('note_field'),
           controller: _note,
@@ -218,52 +327,45 @@ class _ConfirmStepState extends ConsumerState<ConfirmStep> {
           decoration: InputDecoration(
             labelText: l10n.noteLabel,
             hintText: l10n.noteHint,
-            border: const OutlineInputBorder(),
             suffixIcon: IconButton(
               key: const Key('speak_note'),
               tooltip: l10n.speakNote,
               onPressed: _speak,
-              icon: const Icon(Icons.mic_none),
+              icon: Icon(Icons.mic_none, color: colors.accentText),
             ),
           ),
         ),
         if (state.error != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: CivicSpace.s),
             child: Text(
               localizedApiError(l10n, state.error!),
               key: const Key('report_error'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.error,
+              style: TextStyle(
+                fontFamily: 'CivicSans',
+                fontFamilyFallback: const <String>['CivicSansKn'],
+                fontSize: 14,
+                height: 1.5,
+                color: colors.danger,
               ),
             ),
           ),
-        SizedBox(
-          height: 56,
-          child: FilledButton(
-            key: const Key('submit_report'),
-            onPressed: state.canSubmit ? controller.submit : null,
-            child: state.submitting
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(l10n.submitReport),
-          ),
+        const SizedBox(height: CivicSpace.s),
+        FilledButton(
+          key: const Key('submit_report'),
+          onPressed: state.canSubmit ? controller.submit : null,
+          child: state.submitting
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: colors.accentOn,
+                  ),
+                )
+              : Text(l10n.submitReport),
         ),
-        const SizedBox(height: 24),
       ],
     );
-  }
-
-  Color _accuracyColor(ThemeData theme, double accuracyM) {
-    if (accuracyM <= 20) {
-      return Colors.green;
-    }
-    if (accuracyM <= 50) {
-      return Colors.orange;
-    }
-    return theme.colorScheme.error;
   }
 }
